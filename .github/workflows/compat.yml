@@ -55,7 +55,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        react-native: ['0.80.0', '0.82.0', '0.84.0', '0.88.0']
+        react-native: ['0.80.0', '0.82.0', '0.84.0', '0.88.0', '0.89.1']
         agp9: [false]
         include:
           - react-native: '0.88.0'
@@ -134,7 +134,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        react-native: ['0.80.0', '0.82.0', '0.84.0', '0.88.0']
+        react-native: ['0.80.0', '0.82.0', '0.84.0', '0.88.0', '0.89.1']
         frameworks: ['']
         runner: ['macos-26']
         xcode: ['26.6']
