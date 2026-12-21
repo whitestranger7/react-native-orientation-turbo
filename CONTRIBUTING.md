@@ -10,13 +10,13 @@ This is the toolchain the repository is developed and tested with. It's what you
 
 | Tool | Version | Notes |
 |---|---|---|
-| Node.js | v24.19.0 (see [`.nvmrc`](./.nvmrc)) | Any `^22.13`, `^24.3` or `>=26` works for development (required by React Native 0.88); releasing with `yarn release` needs `^22.22.2`, `^24.15` or `>=26` (release-it 21). With [nvm](https://github.com/nvm-sh/nvm): `nvm use` |
-| Yarn | 4.18.1 (pinned in `packageManager`) | Enable it with `corepack enable`; don't install Yarn globally |
+| Node.js | v24.19.0 (see [`.nvmrc`](./.nvmrc)) | Any `^22.13`, `^24.3` or `>=26` works for development (required by React Native 0.89); releasing with `yarn release` needs `^22.22.2`, `^24.15` or `>=26` (release-it 21). With [nvm](https://github.com/nvm-sh/nvm): `nvm use` |
+| Yarn | 4.19.0 (pinned in `packageManager`) | Enable it with `corepack enable`; don't install Yarn globally |
 | Ruby + Bundler | Ruby ≥ 2.6 (tested with 3.3), Bundler 2.6 | Used to run the pinned CocoaPods version |
 | CocoaPods | 1.17.0 (pinned in [`example/Gemfile.lock`](./example/Gemfile.lock)) | Always run it through Bundler: `bundle exec pod …` |
 | Xcode | 26 or newer (tested with 27.1) | Plus iPhone **and** iPad simulators |
 | Java | JDK 17 or newer | Android Studio's bundled JDK (JBR, Java 25) works |
-| Android SDK | Platform 37, Build-Tools 37.0.0, NDK 27.1.12297006 | Plus emulator images for a phone and a tablet or foldable (API 36+) |
+| Android SDK | Platform 37, Build-Tools 37.0.0, NDK 28.2.13676358 | Plus emulator images for a phone and a tablet or foldable (API 36+) |
 
 ### Check your setup
 
@@ -51,7 +51,7 @@ On the first build, Gradle may also download a JDK 17 toolchain into `~/.gradle/
 Install them from Android Studio (**Settings → Languages & Frameworks → Android SDK**) or with `sdkmanager`:
 
 ```sh
-sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006"
+sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;28.2.13676358"
 ```
 
 ## Development workflow
@@ -156,7 +156,7 @@ Record release results in **[docs/RELEASE_VERIFICATION.md](docs/RELEASE_VERIFICA
 
 ### Compatibility
 
-The library is built by each app with *that app's* React Native version and toolchain, not with the versions in this repo. Every change must work across the whole supported range, **React Native 0.80 – 0.88**, not only in the example app (which uses 0.88):
+The library is built by each app with *that app's* React Native version and toolchain, not with the versions in this repo. Every change must work across the whole supported range, **React Native 0.80 – 0.89**, not only in the example app (which uses 0.89.1):
 
 - **JavaScript / TypeScript:** only use `react-native` APIs and types that exist in 0.80, and no deep imports (`react-native/Libraries/...`). The codegen spec (`src/NativeOrientationTurbo.ts`) is parsed by the app's codegen, so it may only use syntax that 0.80's codegen understands.
 - **Android:** the library is compiled with the app's `compileSdk` (35 on React Native 0.80). Don't reference newer Android SDK symbols directly; check `Build.VERSION.SDK_INT` and use literal values. Kotlin code must compile with Kotlin 2.1.20, and `android/build.gradle` must work with AGP 8.9 – 9.x.
@@ -179,7 +179,7 @@ scripts/compat-test.sh 0.84.0 --skip-ios             # Android only
 
 It packs the library with `npm pack`, creates an app from the React Native template in a temporary directory, installs the tarball, applies the README setup, and runs `tsc`, an Android debug build and an iOS simulator build. It prints a pass/fail summary with a log file per step. Run it for the oldest and newest supported versions before a release, and whenever native code, the build files or the codegen spec change.
 
-The workflow keeps the default RN 0.80/0.82/0.84/0.88 builds and endpoint static-framework checks, plus three representative required variants:
+The workflow keeps the default RN 0.80/0.82/0.84/0.88/0.89 builds and static-framework checks on 0.80 and 0.88, plus three representative required variants:
 
 | Variant | Consumer / runner | What is checked |
 |---|---|---|

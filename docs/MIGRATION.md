@@ -21,7 +21,7 @@
 
 | | 2.x | 3.0 |
 |---|---|---|
-| React Native | any (`*`) | **0.80 – 0.88** |
+| React Native | any (`*`) | **0.80 – 0.89** |
 | Architecture | New Architecture | New Architecture (unchanged; the legacy bridge was never supported) |
 | iOS | 15.1+ | 15.1+ |
 | Android | API 24+ | API 24+ |
