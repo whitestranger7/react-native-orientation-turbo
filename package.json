@@ -1,6 +1,6 @@
 {
   "name": "react-native-orientation-turbo",
-  "version": "3.0.0-rc.0",
+  "version": "3.0.0",
   "description": "Orientation locking and tracking for React Native (New Architecture, TurboModule)",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
@@ -23,6 +23,7 @@
     "lib",
     "bin",
     "jest",
+    "CHANGELOG.md",
     "android",
     "ios",
     "cpp",

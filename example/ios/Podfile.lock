@@ -14,7 +14,7 @@ PODS:
   - hermes-engine (260318099.0.9):
     - hermes-engine/Pre-built (= 260318099.0.9)
   - hermes-engine/Pre-built (260318099.0.9)
-  - OrientationTurbo (3.0.0-rc.0):
+  - OrientationTurbo (3.0.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -38,7 +38,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - OrientationTurbo/Tests (3.0.0-rc.0):
+  - OrientationTurbo/Tests (3.0.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2321,7 +2321,7 @@ SPEC CHECKSUMS:
   fmt: ba0886e864ebb21d14c98b2e12e164b8002f5b93
   glog: 3cf7cb46f743c4bc758ae3e6d9c15bd1b4cfd6d4
   hermes-engine: 319297c29f3f1ae72ab9c015de2a23b212be4cc2
-  OrientationTurbo: daae6cc6925fef373bb50ac8bc0b72b27ea1ae6d
+  OrientationTurbo: 6425681e346c984a1297220367ef3facd4687a45
   RCT-Folly: 82921e585c0400eda46fac1068297aa9dfb035e4
   RCTDeprecation: 962d9c091b971b897a2fce6952a0f2402ee2f7ec
   RCTRequired: b470ddbc0b75c79c51a66393569c09c67d43a1b9

@@ -2,10 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.0.0] - Unreleased
+
+Version 3 requires React Native 0.80 or later with the New Architecture. The landscape event names now match the lock directions, and `getCurrentOrientation()` reports the displayed interface orientation. Review the [2.x migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/main/docs/MIGRATION.md#migrating-from-2x-to-30) and the [breaking changes](#breaking-changes) below before upgrading.
+
+- Adds React Native 0.89 to the compatibility matrix and updates the example to 0.89.1.
+- Updates the Android example to target API 37 and the development toolchain to TypeScript 7.
+- Includes the public API, native fixes and platform limitations described in the release candidate notes below.
+
 ## [3.0.0-rc.0] - 2026-10-28
 
 Release candidate for 3.0.0, published under the npm `next` tag: `npm install react-native-orientation-turbo@next`.
-Upgrading from 2.x: read the [migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v3/docs/MIGRATION.md#migrating-from-2x-to-30).
+Upgrading from 2.x: read the [migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/main/docs/MIGRATION.md#migrating-from-2x-to-30).
 
 ### Breaking Changes
 
@@ -31,7 +39,7 @@ Upgrading from 2.x: read the [migration guide](https://github.com/whitestranger7
 - **`canLockOrientation()`**: detects known platform restrictions on orientation locking, including resizable iPad apps (without `UIRequiresFullScreen`) and Android 16+ large screens for apps targeting API 36+, accounting for the applicable exemptions (games, and the API 36 opt-out property).
 - **Automatic setup**: `npx react-native-orientation-turbo setup [--lock …] [--dry-run]` edits AppDelegate / SceneDelegate / MainActivity. It upgrades a 2.x callback, ignores commented-out code, and prints manual steps when your project doesn't look like the template.
 - **Jest mock**: `react-native-orientation-turbo/jest/setup`, with helpers to simulate rotation, the displayed orientation and devices that ignore locks.
-- **SceneDelegate apps** (React Native 0.88 template) and iOS 27 SDK builds are supported. AppDelegate-only apps built with the iOS 27 SDK or newer must adopt UIScene before running on iOS 27 or newer; the setup command does not perform that migration. See the [scene migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v3/docs/IOS_SCENES.md).
+- **SceneDelegate apps** (React Native 0.88 template) and iOS 27 SDK builds are supported. AppDelegate-only apps built with the iOS 27 SDK or newer must adopt UIScene before running on iOS 27 or newer; the setup command does not perform that migration. See the [scene migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/main/docs/IOS_SCENES.md).
 
 #### iOS
 
