@@ -25,7 +25,7 @@
 | Architecture | New Architecture | New Architecture (unchanged; the legacy bridge was never supported) |
 | iOS | 15.1+ | 15.1+ |
 | Android | API 24+ | API 24+ |
-| iOS installation | CocoaPods | CocoaPods (Swift Package Manager is planned for a later 3.x release) |
+| iOS installation | CocoaPods | CocoaPods only |
 
 On React Native 0.80 and 0.81, don't turn the New Architecture off (`newArchEnabled=false` / `RCT_NEW_ARCH_ENABLED=0`).
 

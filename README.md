@@ -2,6 +2,10 @@
 
 A React Native library for controlling device orientation with support for locking to portrait, landscape orientations, and real-time orientation change subscriptions. Built with **Turbo Modules** for optimal performance.
 
+**3.0.0 is the stable release.** It supports React Native 0.80–0.89 with the New Architecture. Use CocoaPods on iOS and Gradle on Android.
+
+Upgrading from 2.x? Read the [migration guide](docs/MIGRATION.md#migrating-from-2x-to-30) before updating. The landscape event names have changed, and `getCurrentOrientation()` now reports the orientation displayed on screen.
+
 ## Features
 
 - **Modern Architecture**: Built with React Native Turbo Modules
@@ -16,7 +20,7 @@ A React Native library for controlling device orientation with support for locki
 
 ## Requirements
 
-What your app needs to use this library:
+The requirements below apply to v3.
 
 |              | Requirement                                                                                                                       |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -31,11 +35,7 @@ What your app needs to use this library:
 
 ### Compatibility
 
-| React Native | Library | Notes                                                                                               |
-| ------------ | ------- | --------------------------------------------------------------------------------------------------- |
-| 0.80 – 0.89  | **3.x** | CI covers iOS and Android on 0.80, 0.82, 0.84, 0.88 and 0.89. Static frameworks on 0.80 and 0.88.    |
-
-The compatibility workflow also defines required lanes for RN 0.80 with Xcode 16.4, RN 0.88 with dynamic frameworks, and RN 0.88 with AGP 9 built-in Kotlin/new DSL. These lanes need their first passing CI run before they count as release evidence. The standard RN 0.88 template keeps AGP 9's opt-outs; the additional lane migrates only its generated test host. See [Compatibility testing](CONTRIBUTING.md#compatibility-testing).
+The [v3 compatibility checks](CONTRIBUTING.md#compatibility-testing) cover iOS and Android on React Native 0.80, 0.82, 0.84, 0.88 and 0.89, including static and dynamic frameworks, Xcode 16.4 and AGP 9.
 
 Known limitations:
 
@@ -43,13 +43,14 @@ Known limitations:
 - **Android 16+ large screens** (600dp and wider): the system ignores locks for apps targeting API 36+ ([details](#android-16-large-screens)).
 - **Upside-down**: iPhones without a Home button never rotate upside-down; some Android phones don't either.
 - **`<Modal>` on iOS**: a lock is suspended while a portrait-only modal is shown ([details](#using-modal-with-a-lock-ios)).
-- **Swift Package Manager**: not supported yet; use CocoaPods.
 
 Use `canLockOrientation()` to check at runtime whether locks are applied.
 
 Want to contribute? The development toolchain is described in the [contributing guide](CONTRIBUTING.md#prerequisites).
 
 ## Installation
+
+Install the stable version with npm or Yarn.
 
 ```sh
 npm install react-native-orientation-turbo
@@ -60,6 +61,8 @@ or
 ```sh
 yarn add react-native-orientation-turbo
 ```
+
+To stay on the v3 major version, use `react-native-orientation-turbo@3`.
 
 ### Automatic setup
 
@@ -178,10 +181,6 @@ The [example app](example/ios/OrientationTurboExample) uses the SceneDelegate se
 3. Configure sensible orientation defaults in `Info.plist` (`UISupportedInterfaceOrientations`, and `UISupportedInterfaceOrientations~ipad` for iPad). UIKit uses these defaults when the app delegate does not supply an orientation mask. With the callback above, the library supplies the runtime app mask: a portrait-only plist does **not** prevent a landscape lock. UIKit also checks the visible controller's supported orientations and device/system restrictions. See [Apple's orientation callback documentation](https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application%28_%3Asupportedinterfaceorientationsfor%3A%29).
 
 On iPhones without a Home button, portrait upside-down locks are ignored without changing state or emitting a lock event. Other accepted locks record the requested state immediately; UIKit applies rotation asynchronously. A custom controller or system policy can prevent rotation, so `isLocked()` describes the request, not proof that the UI rotated. Use `getCurrentOrientation()` to read the UI orientation. Keep any app-specific orientation policy in your app and avoid requesting locks it disallows. Unlocking restores the library's `.all` mask; it does not restore the plist defaults.
-
-#### Swift Package Manager
-
-Install the library with **CocoaPods** (step 1 above), which is still React Native's default. React Native 0.88's experimental SwiftPM mode (`npx react-native spm`) doesn't support this library yet: the library mixes Swift and Objective-C++ sources, which React Native's SwiftPM autolinking can't build. SwiftPM support is planned for a 3.x release, once React Native's SwiftPM contract for libraries is stable.
 
 #### iPad
 

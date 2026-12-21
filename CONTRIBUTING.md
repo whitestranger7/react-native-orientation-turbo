@@ -212,13 +212,15 @@ Our pre-commit hooks verify that the linter and tests pass when committing.
 
 ### Publishing to npm
 
-We use [release-it](https://github.com/release-it/release-it) to make it easier to publish new versions. It handles common tasks like bumping version based on semver, creating tags and releases etc.
+Stable v3 releases use the npm `latest` tag. The v3 release command runs [release-it](https://github.com/release-it/release-it) with `--no-increment`, so set the version in `package.json` and date the entry in `CHANGELOG.md` before publishing. Both files ship in the npm package.
 
-To publish new versions, run the following:
+From the reviewed commit on `main`, preview the release with `yarn release --dry-run`. Confirm the version and `latest` tag before publishing.
 
 ```sh
 yarn release
 ```
+
+Create the GitHub release manually from the resulting tag.
 
 ### Scripts
 

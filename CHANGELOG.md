@@ -2,22 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
-## [3.0.0] - Unreleased
+## [3.0.0] - 2026-12-21
 
-Version 3 requires React Native 0.80 or later with the New Architecture. The landscape event names now match the lock directions, and `getCurrentOrientation()` reports the displayed interface orientation. Review the [2.x migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/main/docs/MIGRATION.md#migrating-from-2x-to-30) and the [breaking changes](#breaking-changes) below before upgrading.
+**3.0.0 is the first stable release of v3.** It supports React Native 0.80–0.89 with the New Architecture.
+
+The landscape event names now match the lock directions, and `getCurrentOrientation()` reports the displayed interface orientation. Review the [2.x migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/main/docs/MIGRATION.md#migrating-from-2x-to-30) and the [breaking changes](#breaking-changes) below before upgrading.
+
+### Changes since 3.0.0-rc.0
 
 - Adds React Native 0.89 to the compatibility matrix and updates the example to 0.89.1.
 - Updates the Android example to target API 37 and the development toolchain to TypeScript 7.
-- Includes the public API, native fixes and platform limitations described in the release candidate notes below.
-
-## [3.0.0-rc.0] - 2026-10-28
-
-Release candidate for 3.0.0, published under the npm `next` tag: `npm install react-native-orientation-turbo@next`.
-Upgrading from 2.x: read the [migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/main/docs/MIGRATION.md#migrating-from-2x-to-30).
 
 ### Breaking Changes
 
-- **Minimum React Native version is now 0.80**; tested versions are 0.80 – 0.88 (2.x declared any version). The New Architecture remains required.
+- **React Native 0.80 or newer is required.** The New Architecture remains required.
 - **`LANDSCAPE_LEFT` / `LANDSCAPE_RIGHT` in `onOrientationChange` are swapped compared to 2.x**, on both platforms. They now match the locks: `LANDSCAPE_LEFT` = bottom edge (home indicator / navigation bar) on the left. Remove any 2.x workaround that swapped them back.
 - **JavaScript `getCurrentOrientation()` now returns the displayed interface orientation** on both platforms; on Android it used to return the requested lock. Android native callers can use `getCurrentOrientation(activity)`; the no-argument overload keeps its previous behaviour.
 - **Invalid directions are ignored** with a warning, instead of falling back to LEFT (Android) / RIGHT (iOS).
@@ -76,13 +74,17 @@ Upgrading from 2.x: read the [migration guide](https://github.com/whitestranger7
 ### Known limitations
 
 - `onOrientationChange` reports the **physical device** orientation. It can fire before or after the screen rotates and can differ from the UI under a lock or with auto-rotate off. The UI-synchronization part of #20 isn't implemented; an interface-orientation event is planned for 3.x.
-- iOS installation is CocoaPods only; Swift Package Manager is planned for 3.x.
+- iOS installation requires CocoaPods.
 
 ### Technical Improvements
 
-- Built and tested against React Native 0.88 (AGP 9, Gradle 9, Kotlin 2.2, compileSdk 37), with a consumer test matrix for RN 0.80, 0.82, 0.84 and 0.88: Xcode 16.4 / 26.6 / 27.1, static and dynamic frameworks, and AGP 9 defaults.
+- The example uses React Native 0.89.1. Consumer tests cover React Native 0.80, 0.82, 0.84, 0.88 and 0.89, including Xcode 16.4, 26.6 and 27.1, static and dynamic frameworks, and AGP 9 defaults.
 - Verified 16 KB ELF and APK alignment in the example release build.
 - Native unit tests for Android (JUnit) and iOS (XCTest).
+
+## [3.0.0-rc.0] - 2026-10-28
+
+This release candidate introduced the API changes and native fixes included in [3.0.0](#300---2026-12-21). It was published under the npm `next` tag.
 
 ## [2.2.0] - 2025-07-28
 
