@@ -2,9 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
-## [4.0.0] - Unreleased
+## [4.0.0-beta.0] - Unreleased
 
-- **Breaking change** — React Native 0.89 or newer is required. iOS uses React Native's Swift Package Manager integration exclusively. Both lines remain supported. Use 3.x for CocoaPods and 4.x for SwiftPM.
+- Both v3 and v4 beta are actively supported. The v4 prerelease uses the opt-in npm `beta` tag. The `latest` tag is reserved for stable releases.
+- **Breaking change** — v4 beta requires React Native 0.89 or newer and uses SwiftPM exclusively on iOS. Use v3 for CocoaPods.
 - The setup command adds SwiftPM discovery for new app configurations. See the [migration guide](docs/MIGRATION.md#migrating-from-3x-to-40) for existing apps.
 - The JavaScript API, Swift import and Android orientation behavior are unchanged.
 

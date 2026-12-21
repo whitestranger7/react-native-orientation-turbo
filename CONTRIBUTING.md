@@ -153,9 +153,9 @@ Record release results in **[docs/RELEASE_VERIFICATION.md](docs/RELEASE_VERIFICA
 
 ### Compatibility
 
-Both release lines are supported. Send CocoaPods changes to [v3](https://github.com/whitestranger7/react-native-orientation-turbo/tree/v3) and SwiftPM changes to v4. Keep each iOS integration exclusive to its own line. Check shared fixes against both [supported configurations](README.md#compatibility).
+Both v3 and v4 beta are actively maintained and supported. Send CocoaPods changes to [v3](https://github.com/whitestranger7/react-native-orientation-turbo/tree/v3) and SwiftPM changes to v4. Keep each iOS integration exclusive to its own line. Check shared fixes against both [supported configurations](README.md#compatibility).
 
-Version 4 requires React Native 0.89.0 or newer and the New Architecture. Keep the public JS and TypeScript API compatible with 0.89.0. Android uses the host's Gradle configuration and supports API 24+. Guard newer platform APIs on both Android and iOS.
+The v4 beta requires React Native 0.89.0 or newer and the New Architecture. Keep the public JS and TypeScript API compatible with 0.89.0. Android uses the host's Gradle configuration and supports API 24+. Guard newer platform APIs on both Android and iOS.
 
 The app's SwiftPM graph links the Swift API and Objective-C++ TurboModule through `ios/Package.swift`. React Native resolves the manifest from its generated autolinking directory. The relative references to the app's binaries and codegen package depend on that layout. Open `ios/Native` separately to work on the UIKit implementation without a React Native host.
 
@@ -196,13 +196,15 @@ Our pre-commit hooks verify that the linter and tests pass when committing.
 
 ### Publishing to npm
 
-We use [release-it](https://github.com/release-it/release-it) to make it easier to publish new versions. It handles common tasks like bumping version based on semver, creating tags and releases etc.
+The stable v3 line uses `latest`. The v4 beta uses `beta` so installing the library without a tag continues to select the stable release. Keep `publishConfig.tag` and `release-it.npm.tag` set to `beta` throughout the beta period.
 
-To publish new versions, run the following:
+Before publishing, check the version in `package.json` and the changelog. Preview the release and confirm the npm command includes `--tag beta`.
 
 ```sh
-yarn release
+yarn release --dry-run
 ```
+
+When ready to publish, maintainers run `yarn release`. The command uses [release-it](https://github.com/release-it/release-it) with `--no-increment`, so it publishes the exact version in the manifest. For subsequent betas, increment the prerelease number first. Verify both channels with `npm view react-native-orientation-turbo dist-tags`. GitHub releases are manual. Mark any v4 beta as a pre-release and keep v3 as the latest stable release.
 
 ### Scripts
 

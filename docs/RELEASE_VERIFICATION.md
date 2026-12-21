@@ -1,6 +1,6 @@
-# v4 release verification
+# v4 beta release verification
 
-This record covers v4 (SwiftPM only). Track [v3 CocoaPods verification](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v3/docs/RELEASE_VERIFICATION.md) separately. Both lines are supported.
+This record covers the SwiftPM-only v4 beta. Both [v3 and v4 beta](../README.md#compatibility) are supported. Track v3 CocoaPods checks separately.
 
 Use [Manual Testing](TESTING.md) for procedures and required configurations. Results apply only to the recorded commit and installed artifact. **Unverified** means no matching candidate result has been recorded.
 
@@ -25,11 +25,11 @@ Include the device/OS variants and fixture requirements listed in the test proce
 | RN 0.89.1 | iOS SwiftPM, SceneDelegate, launch and T1–T4 | Unverified |
 | RN 0.89.1 | Android phone, launch and T1–T4 | Unverified |
 
-### Local consumer checks on 2026-12-21
+### Earlier development builds on 2026-12-21
 
-These results cover the v4 development builds based on `59eff82`. They do not complete the manual T1–T4 device rotation checks above. Each row used a fresh Community CLI 21.1.2 host with React 19.3.0 and the matching React Native CLI plugin. The two archives and the final documentation build (`bef53c27746ef40f7c1b8d0a375013ccd3e61454ef27881461c7c149c228a4a3`) differed only in README content.
+These local archives used the development version `4.0.0` before the switch to `4.0.0-beta.0`. The results apply only to those archives based on `59eff82`. They do not complete the manual T1–T4 device rotation checks above. Each row used a fresh Community CLI 21.1.2 host with React 19.3.0 and the matching React Native CLI plugin. The two archives and the final documentation build (`bef53c27746ef40f7c1b8d0a375013ccd3e61454ef27881461c7c149c228a4a3`) differed only in README content.
 
-| React Native | 4.0.0 npm archive SHA-256 | iPhone 17 simulator, iOS 27.0, Xcode 27.3 | Android phone emulator, API 37, JDK 17 |
+| React Native | Development archive SHA-256 | iPhone 17 simulator, iOS 27.0, Xcode 27.3 | Android phone emulator, API 37, JDK 17 |
 |---|---|---|---|
 | 0.89.0 | `f8eb04419a5cb0cb6b770b1eb6e3f94448a61a73e7561eb153b02264142d1e39` | Passed SwiftPM build, launch and interaction checks | Passed build, launch and interaction checks |
 | 0.89.1 | `34ab21d734753a354def4362426bd78a323efce3b7bf4a78c8f3827cde873ee4` | Passed SwiftPM build, launch and interaction checks. Also built and launched with `RN_STRICT_API=1`. | Passed AGP 9 build with built-in Kotlin, launch and interaction checks |

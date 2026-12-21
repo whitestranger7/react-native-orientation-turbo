@@ -1,10 +1,10 @@
 {
   "name": "react-native-orientation-turbo",
-  "version": "4.0.0",
+  "version": "4.0.0-beta.0",
   "description": "Orientation locking and tracking for React Native (New Architecture, TurboModule)",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
-  "bin": "./bin/react-native-orientation-turbo.js",
+  "bin": "bin/react-native-orientation-turbo.js",
   "exports": {
     ".": {
       "react-native-orientation-turbo-source": "./src/index.tsx",
@@ -23,6 +23,7 @@
     "lib",
     "bin",
     "jest",
+    "CHANGELOG.md",
     "android",
     "ios",
     "cpp",
@@ -72,7 +73,8 @@
   },
   "homepage": "https://github.com/whitestranger7/react-native-orientation-turbo#readme",
   "publishConfig": {
-    "registry": "https://registry.npmjs.org/"
+    "registry": "https://registry.npmjs.org/",
+    "tag": "beta"
   },
   "devDependencies": {
     "@babel/core": "7.29.21",
@@ -128,10 +130,12 @@
   },
   "release-it": {
     "npm": {
-      "publish": true
+      "publish": true,
+      "tag": "beta"
     },
     "github": {
-      "release": false
+      "release": false,
+      "preRelease": true
     },
     "plugins": {
       "@release-it/conventional-changelog": {

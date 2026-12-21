@@ -10275,7 +10275,7 @@ __metadata:
     react: "*"
     react-native: ">=0.89.0"
   bin:
-    react-native-orientation-turbo: ./bin/react-native-orientation-turbo.js
+    react-native-orientation-turbo: bin/react-native-orientation-turbo.js
   languageName: unknown
   linkType: soft
 

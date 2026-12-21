@@ -1,6 +1,6 @@
 # Orientation Turbo example
 
-This app exercises the local v4 library with React Native 0.89.1. On iOS it uses Swift Package Manager exclusively. For CocoaPods use the [supported v3 example](https://github.com/whitestranger7/react-native-orientation-turbo/tree/v3/example). See [compatibility](../README.md#compatibility) for the version requirements.
+This app exercises the local v4 beta with React Native 0.89.1. On iOS it uses Swift Package Manager exclusively. For CocoaPods use the [supported v3 example](https://github.com/whitestranger7/react-native-orientation-turbo/tree/v3/example). See [compatibility](../README.md#compatibility) for the version requirements.
 
 ## Run from the repository root
 

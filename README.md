@@ -2,6 +2,8 @@
 
 A React Native library for controlling device orientation with support for locking to portrait, landscape orientations, and real-time orientation change subscriptions. Built with **Turbo Modules** for optimal performance.
 
+**Both v3 and v4 beta are actively maintained and supported.** Use [v3](https://github.com/whitestranger7/react-native-orientation-turbo/tree/v3#installation) for CocoaPods or [v4 beta](#installation) for Swift Package Manager (SwiftPM). The v4 beta has no CocoaPods support. If your app uses v3, you can keep receiving updates without migrating.
+
 ## Features
 
 - **Modern Architecture**: Built with React Native Turbo Modules
@@ -16,18 +18,18 @@ A React Native library for controlling device orientation with support for locki
 
 ## Requirements
 
-**Both v3 and v4 are supported.** Choose the major version that matches how your iOS app installs native dependencies. Both require the React Native New Architecture, iOS 15.1+ or Android API 24+, and the build tools for your React Native version.
+Both lines require the React Native New Architecture, iOS 15.1+ or Android API 24+, and the build tools for your React Native version.
 
 ### Compatibility
 
-| Library | React Native | iOS integration | Android |
-| --- | --- | --- | --- |
-| [v3](https://github.com/whitestranger7/react-native-orientation-turbo/tree/v3#installation) | 0.80 through 0.89 tested | CocoaPods only | Gradle |
-| [v4](#installation) | 0.89.0 or newer, tested on 0.89.0 and 0.89.1 | Swift Package Manager (SwiftPM) only | Gradle |
+| Supported line | npm channel after publication | React Native | iOS | Android |
+| --- | --- | --- | --- | --- |
+| [v3 stable](https://github.com/whitestranger7/react-native-orientation-turbo/tree/v3#installation) | `latest` (default) | 0.80 through 0.89 tested | CocoaPods only | Gradle |
+| [v4 beta](#installation) | `beta` (opt-in) | 0.89.0 or newer, tested on 0.89.0 and 0.89.1 | SwiftPM only | Gradle |
 
-**On React Native 0.89, either line is supported.** Existing CocoaPods apps can stay on v3. New Community CLI apps on macOS use SwiftPM by default and should use v4. Upgrading React Native alone does not migrate an app. To switch, follow the [v3 to v4 migration guide](docs/MIGRATION.md#migrating-from-3x-to-40).
+**On React Native 0.89, either line is supported.** Existing CocoaPods apps can stay on v3. New Community CLI apps on macOS use SwiftPM by default and should use v4 beta. Upgrading React Native alone does not migrate an app. To switch, follow the [v3 to v4 beta migration guide](docs/MIGRATION.md#migrating-from-3x-to-40).
 
-React Native [0.87 and 0.88 offered experimental SwiftPM support](https://reactnative.dev/blog/2026/10/19/react-native-0.88). The v4 minimum is [0.89.0](https://reactnative.dev/blog/2026/12/09/react-native-0.89) on both platforms. The peer range `>=0.89.0` allows later versions. The table lists the versions verified so far. Use the React version required by your React Native release (`^19.3.0` for 0.89.0 and 0.89.1). On 0.80 and 0.81 keep the New Architecture enabled.
+React Native [0.87 and 0.88 offered experimental SwiftPM support](https://reactnative.dev/blog/2026/10/19/react-native-0.88). The v4 beta minimum is [0.89.0](https://reactnative.dev/blog/2026/12/09/react-native-0.89) on both platforms. The peer range `>=0.89.0` allows later versions. The table lists the versions verified so far. Use the React version required by your React Native release (`^19.3.0` for 0.89.0 and 0.89.1). On 0.80 and 0.81 keep the New Architecture enabled.
 
 Known limitations:
 
@@ -42,21 +44,25 @@ Want to contribute? The development toolchain is described in the [contributing 
 
 ## Installation
 
-The steps below are for **v4**. For CocoaPods use [v3 installation instructions](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v3/README.md#installation) and pin the library to major version 3.
+For **v3 with CocoaPods**, follow the [v3 installation guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v3/README.md#installation). Once v3 is published as `latest`, a plain `npm install react-native-orientation-turbo` installs v3. Use `react-native-orientation-turbo@3` to stay on that major version.
 
-Install the npm package so React Native can resolve its JavaScript spec and local Swift packages together. The host app supplies the React Native binaries and generated code. Adding the repository URL directly in Xcode is unsupported.
+### v4 beta with SwiftPM
 
-While v4 is unreleased, run `yarn prepare && npm pack --ignore-scripts` in the v4 checkout and install the resulting tarball in the app with `npm install /path/to/react-native-orientation-turbo-4.0.0.tgz`. After publication, use either command below.
+After the beta is published, opt in with npm or Yarn.
 
 ```sh
-npm install react-native-orientation-turbo@^4
+npm install react-native-orientation-turbo@beta
 ```
 
 or
 
 ```sh
-yarn add react-native-orientation-turbo@^4
+yarn add react-native-orientation-turbo@beta
 ```
+
+To pin this build after publication, use `npm install --save-exact react-native-orientation-turbo@4.0.0-beta.0`. To try it locally before publication, run `yarn prepare && npm pack --ignore-scripts` in the v4 checkout, then run `npm install /path/to/react-native-orientation-turbo-4.0.0-beta.0.tgz` in your app.
+
+React Native resolves the JavaScript spec and local Swift packages together from the installed npm package. The host app supplies the React Native binaries and generated code. Adding the repository URL directly in Xcode is unsupported.
 
 ### Automatic setup
 
@@ -243,7 +249,7 @@ Locks still apply on those screens when:
 
 If you're upgrading from a previous version, please check our [Migration Guide](docs/MIGRATION.md) for any breaking changes and upgrade instructions.
 
-Only migrate a supported 3.x app to v4 when it uses React Native 0.89+ and all its iOS dependencies can build with SwiftPM. The JavaScript API and native orientation callbacks are unchanged. Apps coming from 2.x should also review the 3.0 changes to landscape directions and UI orientation reads.
+Only migrate a supported 3.x app to v4 beta when it uses React Native 0.89+ and all its iOS dependencies can build with SwiftPM. The JavaScript API and native orientation callbacks are unchanged. Apps coming from 2.x should also review the 3.0 changes to landscape directions and UI orientation reads.
 
 ## Usage
 

@@ -1,6 +1,6 @@
 # Advanced Usage Guide
 
-The examples work with both supported lines after [installation](../README.md#compatibility). Use v3 for CocoaPods or v4 for SwiftPM.
+The examples work with both supported lines after [installation](../README.md#compatibility). Use v3 for CocoaPods or v4 beta for SwiftPM.
 
 This guide covers advanced orientation control scenarios including early locking before bootsplash, state synchronization, and platform-specific configurations.
 

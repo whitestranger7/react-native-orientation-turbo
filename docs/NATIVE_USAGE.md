@@ -1,6 +1,6 @@
 # Native Usage Guide
 
-[Choose the supported integration](../README.md#compatibility) before adding native calls. Use v3 with CocoaPods or v4 with SwiftPM. Both expose the same `OrientationTurbo` Swift import and use Gradle on Android.
+[Choose the supported integration](../README.md#compatibility) before adding native calls. Use v3 with CocoaPods or v4 beta with SwiftPM. Both expose the same `OrientationTurbo` Swift import and use Gradle on Android.
 
 This guide explains how to use react-native-orientation-turbo natively in iOS and Android applications, including restrictions, best practices, and architectural considerations.
 

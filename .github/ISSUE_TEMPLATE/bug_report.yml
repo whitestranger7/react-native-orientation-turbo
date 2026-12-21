@@ -16,7 +16,7 @@ body:
       label: Before submitting a new issue
       description: Please perform simple checks first.
       options:
-        - label: I tested the latest version of my supported line (v3 for CocoaPods or v4 for SwiftPM on iOS).
+        - label: I tested the latest version of my supported line (v3 for CocoaPods or v4 beta for SwiftPM on iOS).
           required: true
         - label: I tested with the React Native New Architecture enabled.
           required: true

@@ -1,6 +1,6 @@
 # iOS Auto-Rotate Detection Limitations
 
-The same iOS limitation applies to [both supported versions](../README.md#compatibility), v3 with CocoaPods and v4 with SwiftPM.
+The same iOS limitation applies to [both supported versions](../README.md#compatibility), v3 with CocoaPods and v4 beta with SwiftPM.
 
 This document explains why the `getDeviceAutoRotateStatus()` method is not available on iOS and provides context about iOS platform limitations regarding auto-rotate status detection.
 

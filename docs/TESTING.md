@@ -1,6 +1,6 @@
 # Manual Testing
 
-Use the example from the line under test. On iOS, v3 uses CocoaPods only and v4 uses SwiftPM only. For v4 run `yarn example spm` before building. See the [compatibility table](../README.md#compatibility) for the React Native versions.
+Use the example from the line under test. On iOS, v3 uses CocoaPods only and v4 beta uses SwiftPM only. For v4 beta run `yarn example spm` before building. See the [compatibility table](../README.md#compatibility) for the React Native versions.
 
 Orientation behaviour depends on the device, the OS version and how the app is presented, so unit tests can't cover it.
 Before merging a change to native code, the build setup or the public API, run the relevant tests below with the

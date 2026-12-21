@@ -1,14 +1,14 @@
 # Migrating an older React Native app to scenes
 
-Scene adoption is independent of the [library version](../README.md#compatibility). Both v3 (CocoaPods only) and v4 (SwiftPM only) support scene-based hosts.
+Scene adoption is independent of the [library version](../README.md#compatibility). Both v3 (CocoaPods only) and v4 beta (SwiftPM only) support scene-based hosts.
 
 Apps built with the **iOS 27 SDK or newer need the UIScene lifecycle to launch on iOS 27 or newer**. This is a UIKit requirement, independent of Orientation Turbo. Apps built with an older SDK can continue using their legacy lifecycle after an OS update. See [Apple TN3187](https://developer.apple.com/documentation/technotes/tn3187-migrating-to-the-uikit-scene-based-life-cycle).
 
-The React Native 0.89 template uses scenes. For v4, use the [SwiftPM example](../example/ios/OrientationTurboExample) as the reference for AppDelegate and SceneDelegate. The orientation setup command configures callbacks and early locks. It cannot convert the app lifecycle.
+The React Native 0.89 template uses scenes. For v4 beta, use the [SwiftPM example](../example/ios/OrientationTurboExample) as the reference for AppDelegate and SceneDelegate. The orientation setup command configures callbacks and early locks. It cannot convert the app lifecycle.
 
 ### Older host templates
 
-The following single-window example uses the React Native 0.80 factory API for v3 apps. Apps moving to v4 must also upgrade to React Native 0.89 or newer. Scene adoption does not require enabling multiple windows.
+The following single-window example uses the React Native 0.80 factory API for v3 apps. Apps moving to v4 beta must also upgrade to React Native 0.89 or newer. Scene adoption does not require enabling multiple windows.
 
 ## Move window and React Native startup into SceneDelegate
 
