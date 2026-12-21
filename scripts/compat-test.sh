@@ -260,7 +260,9 @@ build_android() {
   echo "JAVA_HOME=$java_home"
   local -a gradle_tasks=(assembleDebug)
   (( ANDROID_AGP9 == 1 )) && gradle_tasks+=(":app:verifyOrientationTurboAgp9")
-  cd "$APP_DIR/android" && JAVA_HOME="$java_home" ./gradlew "${gradle_tasks[@]}" -PreactNativeArchitectures=arm64-v8a --console=plain
+  cd "$APP_DIR/android" || return 1
+  JAVA_HOME="$java_home" bash "$REPO_ROOT/scripts/compat-gradle-retry.sh" \
+    ./gradlew "${gradle_tasks[@]}" -PreactNativeArchitectures=arm64-v8a --console=plain
 }
 if (( SKIP_ANDROID == 0 )); then
   if (( ANDROID_AGP9 == 1 )); then

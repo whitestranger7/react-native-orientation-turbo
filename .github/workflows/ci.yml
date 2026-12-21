@@ -105,7 +105,7 @@ jobs:
         env:
           JAVA_OPTS: '-XX:MaxHeapSize=6g'
         run: |
-          yarn turbo run build:android --cache-dir="${{ env.TURBO_CACHE_DIR }}"
+          bash scripts/compat-gradle-retry.sh yarn turbo run build:android --cache-dir="${{ env.TURBO_CACHE_DIR }}"
 
       - name: Android unit tests
         working-directory: example/android

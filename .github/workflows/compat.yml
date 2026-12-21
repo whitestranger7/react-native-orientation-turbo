@@ -77,6 +77,18 @@ jobs:
         run: |
           /bin/bash -c "yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null"
 
+      # Reuse downloaded plugins and dependencies without caching consumer build outputs.
+      - name: Cache Gradle dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/wrapper/dists
+            ~/.gradle/caches/modules-2
+          key: ${{ runner.os }}-compat-gradle-${{ matrix.react-native }}-${{ hashFiles('android/build.gradle') }}
+          restore-keys: |
+            ${{ runner.os }}-compat-gradle-${{ matrix.react-native }}-
+            ${{ runner.os }}-compat-gradle-
+
       - name: Compatibility test
         run: |
           scripts/compat-test.sh ${{ matrix.react-native }} --skip-ios \
