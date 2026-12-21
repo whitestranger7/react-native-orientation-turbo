@@ -150,9 +150,7 @@ xcodebuild test -workspace OrientationTurboExample.xcworkspace -scheme Orientati
 
 ### Manual testing
 
-The example app opens a test screen that exercises the whole API. Changes to native code, the build setup or the public API must be tested by hand on real devices or simulators, following the device and test matrix in **[docs/TESTING.md](docs/TESTING.md)**.
-
-Record release results in **[docs/RELEASE_VERIFICATION.md](docs/RELEASE_VERIFICATION.md)** with the tested commit/package hash, device and OS, RN version, SDK/toolchain, test IDs, outcomes and evidence links. Keep missing results unverified. A green build, unit-test run or implementation issue marked Done does not establish a manual pass; update the verification issues only when their required results are recorded.
+For changes to native code, the build setup or the public API, use the example app to test the affected behavior on devices or simulators. Describe what you tested and the results in your pull request.
 
 ### Compatibility
 
@@ -189,7 +187,7 @@ The workflow keeps the default RN 0.80/0.82/0.84/0.88/0.89 builds and static-fra
 
 `--android-agp9` is a test-host migration for RN 0.88 only. It does not patch React Native or the installed library. The normal template still opts out; enabling [built-in Kotlin](https://developer.android.com/build/migrate-to-built-in-kotlin) requires removing the host's external Kotlin Android plugin. A failure in the app or RN Gradle plugin must be investigated separately from a library failure; the lane remains required and does not accept an expected failure as a pass.
 
-Requested variants fail if their platform is disabled, the template no longer matches, or the configuration checks fail. Logs include the selected Xcode and verified linkage/AGP mode. Record the first CI outcomes in [release verification](docs/RELEASE_VERIFICATION.md); adding a lane is not itself a passing result.
+Requested variants fail if their platform is disabled, the template no longer matches, or the configuration checks fail. Logs include the selected Xcode and verified linkage/AGP mode.
 
 ### Commit message convention
 
