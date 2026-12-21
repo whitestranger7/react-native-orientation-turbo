@@ -17,9 +17,9 @@ const {
 } = require('./native-source');
 
 const README_URL =
-  'https://github.com/whitestranger7/react-native-orientation-turbo/blob/v3/README.md#installation';
+  'https://github.com/whitestranger7/react-native-orientation-turbo/blob/v4/README.md#installation';
 const SCENE_MIGRATION_URL =
-  'https://github.com/whitestranger7/react-native-orientation-turbo/blob/v3/docs/IOS_SCENES.md';
+  'https://github.com/whitestranger7/react-native-orientation-turbo/blob/v4/docs/IOS_SCENES.md';
 
 const LOCKS = {
   'portrait': {
@@ -414,6 +414,44 @@ function findOne(dir, fileName) {
 // Plan
 // ---------------------------------------------------------------------------
 
+// CLI 21 discovers iOS libraries by podspec. The host can explicitly opt
+// a SwiftPM-only library in with an empty iOS configuration.
+const SWIFTPM_CONFIG = `module.exports = {
+  dependencies: {
+    'react-native-orientation-turbo': { platforms: { ios: {} } },
+  },
+};
+`;
+
+function planSwiftPM(appRoot) {
+  const title = 'SwiftPM autolinking';
+  const platform = 'iOS';
+  const file = ['js', 'cjs', 'ts', 'mjs']
+    .map((ext) => path.join(appRoot, `react-native.config.${ext}`))
+    .find((candidate) => fs.existsSync(candidate));
+  if (!file) {
+    return {
+      platform,
+      title,
+      file: path.join(appRoot, 'react-native.config.cjs'),
+      status: 'change',
+      content: SWIFTPM_CONFIG,
+    };
+  }
+  // Existing configs can execute arbitrary code. Never evaluate or rewrite them.
+  if (fs.readFileSync(file, 'utf8') === SWIFTPM_CONFIG) {
+    return { platform, title, file, status: 'done' };
+  }
+  return {
+    platform,
+    title,
+    file,
+    status: 'warning',
+    message:
+      "Check that dependencies includes 'react-native-orientation-turbo': { platforms: { ios: {} } }. The existing config was left unchanged.",
+  };
+}
+
 /**
  * Plans every change without writing anything.
  * Returns steps: {platform, title, status: 'change' | 'done' | 'skipped' | 'warning' | 'failed', file?, content?, message?, manual?}
@@ -537,6 +575,8 @@ function planSetup({ appRoot, lock = null }) {
       }
     }
   }
+
+  if (fs.existsSync(iosDir)) steps.push(planSwiftPM(appRoot));
 
   // Android: nothing is required; the early lock is optional
   if (lock == null) {

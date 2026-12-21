@@ -12,8 +12,8 @@ const version = JSON.parse(
     'utf8'
   )
 ).version;
-if (version !== '0.88.0')
-  throw new Error(`Expected RN 0.88.0; found ${version}`);
+if (!/^0\.89\.\d+$/.test(version))
+  throw new Error(`Expected RN 0.89.x, found ${version}`);
 
 const propertiesPath = path.join(appDir, 'android/gradle.properties');
 const buildPath = path.join(appDir, 'android/app/build.gradle');
@@ -58,5 +58,5 @@ tasks.register("verifyOrientationTurboAgp9") {
 fs.writeFileSync(propertiesPath, properties);
 fs.writeFileSync(buildPath, build);
 console.log(
-  'Enabled AGP 9 built-in Kotlin/new DSL in the generated RN 0.88 host; removed its external Kotlin Android plugin.'
+  'Enabled AGP 9 built-in Kotlin/new DSL in the generated RN 0.89 host and removed its external Kotlin Android plugin.'
 );

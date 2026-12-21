@@ -16,26 +16,18 @@ A React Native library for controlling device orientation with support for locki
 
 ## Requirements
 
-What your app needs to use this library:
-
-|              | Requirement                                                                                                                       |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| React Native | **0.80 or newer** (supported range: 0.80 – 0.89)                                                                                  |
-| Architecture | **New Architecture** (Turbo Modules)                                                                                              |
-| iOS          | 15.1+                                                                                                                             |
-| Android      | API level 24+ (Android 7.0)                                                                                                       |
-| Build tools  | Whatever your React Native version requires (Xcode, JDK 17+, Gradle, CocoaPods). The library doesn't add requirements of its own. |
-
-> **Important**: This library requires the New Architecture (Turbo Modules). It does not support the legacy bridge.
-> The New Architecture is always on from React Native 0.82. On 0.80 and 0.81 it's the default; don't turn it off (`newArchEnabled=false` / `RCT_NEW_ARCH_ENABLED=0`).
+**Both v3 and v4 are supported.** Choose the major version that matches how your iOS app installs native dependencies. Both require the React Native New Architecture, iOS 15.1+ or Android API 24+, and the build tools for your React Native version.
 
 ### Compatibility
 
-| React Native | Library | Notes                                                                                               |
-| ------------ | ------- | --------------------------------------------------------------------------------------------------- |
-| 0.80 – 0.89  | **3.x** | CI covers iOS and Android on 0.80, 0.82, 0.84, 0.88 and 0.89. Static frameworks on 0.80 and 0.88.    |
+| Library | React Native | iOS integration | Android |
+| --- | --- | --- | --- |
+| [v3](https://github.com/whitestranger7/react-native-orientation-turbo/tree/v3#installation) | 0.80 through 0.89 tested | CocoaPods only | Gradle |
+| [v4](#installation) | 0.89.0 or newer, tested on 0.89.0 and 0.89.1 | Swift Package Manager (SwiftPM) only | Gradle |
 
-The compatibility workflow also defines required lanes for RN 0.80 with Xcode 16.4, RN 0.88 with dynamic frameworks, and RN 0.88 with AGP 9 built-in Kotlin/new DSL. These lanes need their first passing CI run before they count as release evidence. The standard RN 0.88 template keeps AGP 9's opt-outs; the additional lane migrates only its generated test host. See [Compatibility testing](CONTRIBUTING.md#compatibility-testing).
+**On React Native 0.89, either line is supported.** Existing CocoaPods apps can stay on v3. New Community CLI apps on macOS use SwiftPM by default and should use v4. Upgrading React Native alone does not migrate an app. To switch, follow the [v3 to v4 migration guide](docs/MIGRATION.md#migrating-from-3x-to-40).
+
+React Native [0.87 and 0.88 offered experimental SwiftPM support](https://reactnative.dev/blog/2026/10/19/react-native-0.88). The v4 minimum is [0.89.0](https://reactnative.dev/blog/2026/12/09/react-native-0.89) on both platforms. The peer range `>=0.89.0` allows later versions. The table lists the versions verified so far. Use the React version required by your React Native release (`^19.3.0` for 0.89.0 and 0.89.1). On 0.80 and 0.81 keep the New Architecture enabled.
 
 Known limitations:
 
@@ -43,7 +35,6 @@ Known limitations:
 - **Android 16+ large screens** (600dp and wider): the system ignores locks for apps targeting API 36+ ([details](#android-16-large-screens)).
 - **Upside-down**: iPhones without a Home button never rotate upside-down; some Android phones don't either.
 - **`<Modal>` on iOS**: a lock is suspended while a portrait-only modal is shown ([details](#using-modal-with-a-lock-ios)).
-- **Swift Package Manager**: not supported yet; use CocoaPods.
 
 Use `canLockOrientation()` to check at runtime whether locks are applied.
 
@@ -51,14 +42,20 @@ Want to contribute? The development toolchain is described in the [contributing 
 
 ## Installation
 
+The steps below are for **v4**. For CocoaPods use [v3 installation instructions](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v3/README.md#installation) and pin the library to major version 3.
+
+Install the npm package so React Native can resolve its JavaScript spec and local Swift packages together. The host app supplies the React Native binaries and generated code. Adding the repository URL directly in Xcode is unsupported.
+
+While v4 is unreleased, run `yarn prepare && npm pack --ignore-scripts` in the v4 checkout and install the resulting tarball in the app with `npm install /path/to/react-native-orientation-turbo-4.0.0.tgz`. After publication, use either command below.
+
 ```sh
-npm install react-native-orientation-turbo
+npm install react-native-orientation-turbo@^4
 ```
 
 or
 
 ```sh
-yarn add react-native-orientation-turbo
+yarn add react-native-orientation-turbo@^4
 ```
 
 ### Automatic setup
@@ -87,7 +84,7 @@ Setup also checks Swift files in the AppDelegate folder and its subfolders, excl
 
 Comments and quoted examples do not count as setup. An existing early lock must match `--lock` and run before React Native startup (before `super.onCreate` on Android); otherwise the command reports the existing choice or unsupported placement and asks you to update it manually. If both AppDelegate and SceneDelegate contain startup code, setup reports the ambiguity.
 
-Then install pods (`cd ios && bundle exec pod install`) and rebuild the app.
+On iOS, setup also creates `react-native.config.cjs` if the app has no React Native configuration. If you already have one, verify the [SwiftPM entry](#swift-package-manager) in that file. Run `npx react-native spm update` from the app root and rebuild the app.
 
 The command configures orientation support; it does not migrate your app's lifecycle. It warns when React Native starts in `AppDelegate`. A successful setup does not verify that the app can launch with your chosen SDK.
 
@@ -99,13 +96,21 @@ These are the manual orientation setup steps. Automatic setup applies them for y
 
 Apps built with the **iOS 27 SDK or newer must use the UIScene lifecycle to launch on iOS 27 or newer**. Updating the device OS alone does not impose this requirement on apps built with an older SDK. React Native templates before 0.88 use the legacy lifecycle: [migrate those apps to scenes](docs/IOS_SCENES.md), or upgrade to a scene-based template. Adding the orientation callback alone does not perform this migration. Multiple windows are not required. See [Apple TN3187](https://developer.apple.com/documentation/technotes/tn3187-migrating-to-the-uikit-scene-based-life-cycle).
 
-1. Install pods:
+#### Swift Package Manager
 
-```sh
-cd ios && bundle exec pod install
+Use a SwiftPM app with `@react-native/community-cli-plugin` at the same version as `react-native`. Follow the [migration guide](docs/MIGRATION.md#migrating-from-3x-to-40) first if the app still uses CocoaPods.
+
+1. Enable iOS discovery in the app's React Native config. Community CLI 21.1.2 needs an explicit entry for a library without a podspec. Merge the dependency into your existing config or use this as `react-native.config.cjs` in the app root.
+
+```js
+module.exports = {
+  dependencies: {
+    'react-native-orientation-turbo': { platforms: { ios: {} } },
+  },
+};
 ```
 
-> **React Native 0.80 – 0.83 with Xcode 26.4 or newer:** React Native's own `fmt` dependency fails to compile (`call to consteval function ... is not a constant expression`). This isn't caused by this library; follow the workaround in React Native's issue tracker, or use React Native 0.84+, which ships prebuilt dependencies.
+Run `npx react-native spm update`. The output should identify `OrientationTurbo` as a self-managed Swift package and generate `OrientationTurboSpec`. Open the app's `.xcodeproj` to build in Xcode.
 
 2. Add the orientation support method to your `AppDelegate.swift`. This is required in **every** app, whether or not it uses a `SceneDelegate`:
 
@@ -179,10 +184,6 @@ The [example app](example/ios/OrientationTurboExample) uses the SceneDelegate se
 
 On iPhones without a Home button, portrait upside-down locks are ignored without changing state or emitting a lock event. Other accepted locks record the requested state immediately; UIKit applies rotation asynchronously. A custom controller or system policy can prevent rotation, so `isLocked()` describes the request, not proof that the UI rotated. Use `getCurrentOrientation()` to read the UI orientation. Keep any app-specific orientation policy in your app and avoid requesting locks it disallows. Unlocking restores the library's `.all` mask; it does not restore the plist defaults.
 
-#### Swift Package Manager
-
-Install the library with **CocoaPods** (step 1 above), which is still React Native's default. React Native 0.88's experimental SwiftPM mode (`npx react-native spm`) doesn't support this library yet: the library mixes Swift and Objective-C++ sources, which React Native's SwiftPM autolinking can't build. SwiftPM support is planned for a 3.x release, once React Native's SwiftPM contract for libraries is stable.
-
 #### iPad
 
 iPadOS **ignores orientation locks for apps that support resizing**, which is the default. To lock orientation on iPad, the app has to opt out of resizing with `UIRequiresFullScreen`:
@@ -242,7 +243,7 @@ Locks still apply on those screens when:
 
 If you're upgrading from a previous version, please check our [Migration Guide](docs/MIGRATION.md) for any breaking changes and upgrade instructions.
 
-**Upgrading to 3.0**: requires React Native 0.80+. `LANDSCAPE_LEFT` / `LANDSCAPE_RIGHT` in `onOrientationChange` now match the locks (swapped compared to 2.x), and `getCurrentOrientation()` returns what the screen shows. See [2.x → 3.0](docs/MIGRATION.md#migrating-from-2x-to-30) for the full list.
+Only migrate a supported 3.x app to v4 when it uses React Native 0.89+ and all its iOS dependencies can build with SwiftPM. The JavaScript API and native orientation callbacks are unchanged. Apps coming from 2.x should also review the 3.0 changes to landscape directions and UI orientation reads.
 
 ## Usage
 
@@ -765,10 +766,6 @@ test('reads the displayed orientation independently', () => {
 ## Complete Example
 
 Please visit `example` folder on github page.
-
-## Enabling New Architecture
-
-This library requires React Native's New Architecture (Turbo Modules). It's always enabled from React Native 0.82, and enabled by default on 0.80 and 0.81. If you turned it off there, please refer to the React Native docs on how to enable it again.
 
 ## Contributing
 

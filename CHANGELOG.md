@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.0] - Unreleased
+
+- **Breaking change** — React Native 0.89 or newer is required. iOS uses React Native's Swift Package Manager integration exclusively. Both lines remain supported. Use 3.x for CocoaPods and 4.x for SwiftPM.
+- The setup command adds SwiftPM discovery for new app configurations. See the [migration guide](docs/MIGRATION.md#migrating-from-3x-to-40) for existing apps.
+- The JavaScript API, Swift import and Android orientation behavior are unchanged.
+
 ## [3.0.0-rc.0] - 2026-10-28
 
 Release candidate for 3.0.0, published under the npm `next` tag: `npm install react-native-orientation-turbo@next`.

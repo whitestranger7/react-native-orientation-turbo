@@ -134,7 +134,7 @@ function main() {
   console.log(
     options.dryRun
       ? '\nDry run: nothing was written.'
-      : '\nOrientation setup complete. Rebuild the app (iOS: run `pod install` first).'
+      : '\nOrientation setup complete. For iOS, run `npx react-native spm update` in your SwiftPM app. Rebuild the app.'
   );
   return 0;
 }

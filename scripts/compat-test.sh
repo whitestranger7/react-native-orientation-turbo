@@ -4,70 +4,61 @@
 # exactly as a consumer would install it.
 #
 # Usage:
-#   scripts/compat-test.sh <react-native-version> [--work-dir <dir>] [--frameworks static|dynamic] [--skip-ios] [--skip-android] [--ios-scene-smoke] [--android-agp9]
+#   scripts/compat-test.sh <react-native-version> [--work-dir <dir>] [--skip-ios] [--skip-android] [--ios-smoke] [--android-agp9]
 #
-# Example:
-#   scripts/compat-test.sh 0.80.0
-#   scripts/compat-test.sh 0.88.0 --frameworks static
-#   scripts/compat-test.sh 0.80.0 --skip-android --ios-scene-smoke
+# Examples:
+#   scripts/compat-test.sh 0.89.0
+#   scripts/compat-test.sh 0.89.1 --skip-android --ios-smoke
+#   scripts/compat-test.sh 0.89.1 --skip-ios --android-agp9
 #
-# Steps: npm pack the library → create an app from the RN template → install the tarball →
-# apply the README setup (AppDelegate / SceneDelegate / MainActivity) and a screen that calls every API →
-# tsc → Android assembleDebug → iOS pod install + simulator build.
-#
-# Environment:
-#   COMPAT_JAVA_HOME  JDK for Gradle. By default a JDK 17 is picked (from ~/.gradle/jdks or
-#                     /Library/Java/JavaVirtualMachines) when the app's Gradle is older than 9.1,
-#                     which can't run on Java 25; otherwise JAVA_HOME is used.
-
+# The iOS check builds a SwiftPM Release app from the packed npm library.
+# Set COMPAT_JAVA_HOME to select a JDK for Android.
 set -uo pipefail
 
 RN_VERSION="${1:-}"
 if [[ -z "$RN_VERSION" || "$RN_VERSION" == -* ]]; then
-  sed -n '3,20p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,15p' "$0" | sed 's/^# \{0,1\}//'
   exit 2
 fi
 shift
 
 WORK_DIR=""
-FRAMEWORKS=""
 SKIP_IOS=0
 SKIP_ANDROID=0
-IOS_SCENE_SMOKE=0
+IOS_SMOKE=0
 ANDROID_AGP9=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --work-dir) WORK_DIR="$2"; shift 2 ;;
-    --frameworks) FRAMEWORKS="$2"; shift 2 ;;
     --skip-ios) SKIP_IOS=1; shift ;;
     --skip-android) SKIP_ANDROID=1; shift ;;
-    --ios-scene-smoke) IOS_SCENE_SMOKE=1; shift ;;
+    --ios-smoke) IOS_SMOKE=1; shift ;;
     --android-agp9) ANDROID_AGP9=1; shift ;;
     *) echo "Unknown option: $1"; exit 2 ;;
   esac
 done
 
-if [[ -n "$FRAMEWORKS" && "$FRAMEWORKS" != static && "$FRAMEWORKS" != dynamic ]]; then
-  echo '--frameworks must be static or dynamic.' >&2
+if [[ ! "$RN_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] ||
+  (( BASH_REMATCH[1] == 0 && BASH_REMATCH[2] < 89 )); then
+  echo 'Expected a stable React Native version >=0.89.0.' >&2
   exit 2
 fi
-if [[ -n "$FRAMEWORKS" ]] && { (( SKIP_IOS == 1 )) || [[ "$(uname)" != Darwin ]]; }; then
-  echo '--frameworks requires an enabled iOS build on macOS.' >&2
+if (( ANDROID_AGP9 )) && [[ "$RN_VERSION" != 0.89.* ]]; then
+  echo '--android-agp9 targets the React Native 0.89.x template.' >&2
   exit 2
 fi
-if (( ANDROID_AGP9 == 1 )) && { [[ "$RN_VERSION" != '0.88.0' ]] || (( SKIP_ANDROID == 1 )); }; then
-  echo '--android-agp9 requires RN 0.88.0 and an enabled Android build.' >&2
+if (( ANDROID_AGP9 && SKIP_ANDROID )); then
+  echo '--android-agp9 requires an enabled Android build.' >&2
   exit 2
 fi
-
-if (( IOS_SCENE_SMOKE == 1 )) && { [[ "$RN_VERSION" != '0.80.0' || "$(uname)" != 'Darwin' ]] || (( SKIP_IOS == 1 )); }; then
-  echo '--ios-scene-smoke requires RN 0.80.0 and an enabled iOS build on macOS.' >&2
+if (( IOS_SMOKE )) && { [[ "$(uname)" != 'Darwin' ]] || (( SKIP_IOS )); }; then
+  echo '--ios-smoke requires an enabled iOS build on macOS.' >&2
   exit 2
 fi
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP_NAME="CompatApp"
-LABEL="rn-${RN_VERSION}${FRAMEWORKS:+-frameworks-$FRAMEWORKS}"
+LABEL="rn-${RN_VERSION}"
 (( ANDROID_AGP9 == 1 )) && LABEL="$LABEL-agp9"
 WORK_DIR="${WORK_DIR:-${TMPDIR:-/tmp}/orientation-turbo-compat/$LABEL}"
 APP_DIR="$WORK_DIR/$APP_NAME"
@@ -94,7 +85,7 @@ run_step() { # $1 step name, $2.. command
   return 1
 }
 summary() {
-  printf '\n==== Compatibility summary: react-native %s%s ====\n' "$RN_VERSION" "${FRAMEWORKS:+ (USE_FRAMEWORKS=$FRAMEWORKS)}"
+  printf '\n==== Compatibility summary: react-native %s ====\n' "$RN_VERSION"
   printf '%s\n' "${RESULTS[@]}"
   (( ANDROID_AGP9 == 1 )) && printf 'Android mode: AGP 9 built-in Kotlin + new DSL\n'
   printf 'Work dir: %s\n' "$WORK_DIR"
@@ -121,22 +112,14 @@ TARBALL="$(ls "$WORK_DIR"/react-native-orientation-turbo-*.tgz | head -1)"
 # ---------------------------------------------------------------------------
 create_app() {
   cd "$WORK_DIR" || return 1
-  npx --yes @react-native-community/cli@latest init "$APP_NAME" --version "$RN_VERSION" \
-    --pm npm --skip-git-init --install-pods false || return 1
-  cd "$APP_DIR" && npm install "$TARBALL"
+  local -a init_args=(--pm npm --skip-git-init)
+  (( SKIP_IOS == 1 )) && init_args+=(--skip-install)
+  npx --yes @react-native-community/cli@21.1.2 init "$APP_NAME" --version "$RN_VERSION" \
+    "${init_args[@]}" || return 1
+  cd "$APP_DIR" && npm install "$TARBALL" || return 1
+  npm ls react react-native react-native-orientation-turbo @react-native/community-cli-plugin --depth=1
 }
 run_step "create app" create_app || exit 1
-
-# Explicit test-only migration of the oldest consumer. The public setup command
-# continues to configure orientation only; it never rewrites the app lifecycle.
-migrate_ios_scene() {
-  cd "$APP_DIR" || return 1
-  bundle install || return 1
-  bundle exec ruby "$REPO_ROOT/scripts/compat-ios-scene.rb" "$APP_DIR"
-}
-if (( IOS_SCENE_SMOKE == 1 )); then
-  run_step "ios scene migration" migrate_ios_scene || exit 1
-fi
 
 # ---------------------------------------------------------------------------
 # 3. Native setup (npx react-native-orientation-turbo setup) and a test screen
@@ -147,6 +130,12 @@ apply_setup() {
 const fs = require('fs');
 const path = require('path');
 const [appDir, appName] = process.argv.slice(2);
+
+// The RN template's glob follows SwiftPM autolinking symlinks into dependency sources.
+const tsconfigPath = path.join(appDir, 'tsconfig.json');
+const tsconfig = JSON.parse(fs.readFileSync(tsconfigPath, 'utf8'));
+tsconfig.exclude = [...(tsconfig.exclude ?? []), 'ios/build'];
+fs.writeFileSync(tsconfigPath, JSON.stringify(tsconfig, null, 2));
 
 // JS: a screen that calls every public API
 fs.writeFileSync(path.join(appDir, 'App.tsx'), `import { useEffect, useState } from 'react';
@@ -263,28 +252,11 @@ run_step "jest" bash -c "cd '$APP_DIR' && npx jest --ci"
 # ---------------------------------------------------------------------------
 # 5. Android
 # ---------------------------------------------------------------------------
-pick_java_home() {
-  # Gradle < 9.1 can't run on Java 25; use a JDK 17 for those RN versions unless JAVA_HOME is given
-  local gradle_version
-  gradle_version="$(grep -o 'gradle-[0-9.]*-bin' "$APP_DIR/android/gradle/wrapper/gradle-wrapper.properties" | sed 's/gradle-//; s/-bin//')"
-  local major="${gradle_version%%.*}" minor
-  minor="$(echo "$gradle_version" | cut -d. -f2)"
-  if [[ -n "${COMPAT_JAVA_HOME:-}" ]]; then
-    echo "$COMPAT_JAVA_HOME"
-  elif (( major < 9 || (major == 9 && minor < 1) )); then
-    local java17
-    java17="$(find "$HOME/.gradle/jdks" /Library/Java/JavaVirtualMachines -maxdepth 7 -path '*17*' -name java -type f 2>/dev/null | grep '/bin/java$' | head -1)"
-    [[ -n "$java17" ]] && dirname "$(dirname "$java17")" || echo "${JAVA_HOME:-}"
-  else
-    echo "${JAVA_HOME:-}"
-  fi
-}
 configure_android_agp9() {
   node "$REPO_ROOT/scripts/compat-android-agp9.js" "$APP_DIR"
 }
 build_android() {
-  local java_home
-  java_home="$(pick_java_home)"
+  local java_home="${COMPAT_JAVA_HOME:-${JAVA_HOME:-}}"
   echo "JAVA_HOME=$java_home"
   local -a gradle_tasks=(assembleDebug)
   (( ANDROID_AGP9 == 1 )) && gradle_tasks+=(":app:verifyOrientationTurboAgp9")
@@ -303,36 +275,25 @@ fi
 build_ios() {
   cd "$APP_DIR" || return 1
   xcodebuild -version || return 1
-  ruby --version || return 1
-  bundle --version || return 1
-  bundle install || return 1
-  bundle exec pod --version || return 1
-  if [[ -n "$FRAMEWORKS" ]]; then
-    (cd ios && USE_FRAMEWORKS="$FRAMEWORKS" bundle exec pod install) || return 1
-  else
-    (cd ios && bundle exec pod install) || return 1
+  # RN init leaves a template Podfile even after migration. Test without it.
+  test -f "ios/$APP_NAME.xcodeproj/.spm-injected.json" || {
+    echo 'React Native CLI did not initialize a SwiftPM project.' >&2
+    return 1
+  }
+  if [[ -f ios/Podfile ]]; then
+    mv ios/Podfile "$WORK_DIR/template-Podfile" || return 1
   fi
-  if [[ -n "$FRAMEWORKS" ]]; then
-    bundle exec ruby "$REPO_ROOT/scripts/compat-ios-linkage.rb" "$APP_DIR" "$FRAMEWORKS" || return 1
-  fi
-  # React Native <= 0.83 compiles fmt 11.0.2 from source, which Xcode 26.4+ / 27 rejects
-  # ("call to consteval function ... is not a constant expression"). Not related to this library:
-  # turn off fmt's compile-time format checks in the test app only.
-  local fmt_base="ios/Pods/fmt/include/fmt/base.h"
-  if [[ -f "$fmt_base" ]] && grep -q '^#  define FMT_USE_CONSTEVAL 1$' "$fmt_base"; then
-    chmod u+w "$fmt_base"
-    sed -i.bak 's/^#  define FMT_USE_CONSTEVAL 1$/#  define FMT_USE_CONSTEVAL 0/' "$fmt_base" && rm -f "$fmt_base.bak"
-    echo "NOTE: applied the fmt consteval workaround (React Native's fmt with a newer Xcode)"
-  fi
-  local configuration=Debug
-  (( IOS_SCENE_SMOKE == 1 )) && configuration=Release
-  xcodebuild -workspace "ios/$APP_NAME.xcworkspace" -scheme "$APP_NAME" -configuration "$configuration" \
-    -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-    -derivedDataPath "$WORK_DIR/DerivedData" build
+  npx react-native spm update --yes || return 1
+  node "$REPO_ROOT/scripts/compat-swiftpm.js" || return 1
+  xcodebuild -project "ios/$APP_NAME.xcodeproj" -scheme "$APP_NAME" -configuration Release \
+    -destination 'generic/platform=iOS Simulator' \
+    -derivedDataPath "$WORK_DIR/DerivedData" build || return 1
+  nm "$APP_PATH/$APP_NAME" > "$WORK_DIR/symbols.txt" || return 1
+  grep -Fq '_OBJC_CLASS_$_OrientationTurboModule' "$WORK_DIR/symbols.txt"
 }
 if (( SKIP_IOS == 0 )) && [[ "$(uname)" == "Darwin" ]]; then
-  if run_step "ios build" build_ios && (( IOS_SCENE_SMOKE == 1 )); then
-    run_step "ios launch" bash "$REPO_ROOT/scripts/compat-ios-smoke.sh" \
-      "$WORK_DIR/DerivedData/Build/Products/Release-iphonesimulator/$APP_NAME.app" "$LOG_DIR"
+  APP_PATH="$WORK_DIR/DerivedData/Build/Products/Release-iphonesimulator/$APP_NAME.app"
+  if run_step "ios build" build_ios && (( IOS_SMOKE )); then
+    run_step "ios launch" bash "$REPO_ROOT/scripts/compat-ios-smoke.sh" "$APP_PATH" "$LOG_DIR"
   fi
 fi
