@@ -2,6 +2,10 @@
 
 A React Native library for controlling device orientation with support for locking to portrait, landscape orientations, and real-time orientation change subscriptions. Built with **Turbo Modules** for optimal performance.
 
+**3.0.0 is the stable release.** It supports React Native 0.80–0.89 with the New Architecture. Use CocoaPods on iOS and Gradle on Android.
+
+Upgrading from 2.x? Read the [migration guide](docs/MIGRATION.md#migrating-from-2x-to-30) before updating. The landscape event names have changed, and `getCurrentOrientation()` now reports the orientation displayed on screen.
+
 ## Features
 
 - **Modern Architecture**: Built with React Native Turbo Modules
@@ -16,14 +20,37 @@ A React Native library for controlling device orientation with support for locki
 
 ## Requirements
 
-- React Native 0.76+ (Turbo Modules support required)
-- iOS 15.1+
-- Android API level 24+ (Android 7.0)
-- **New Architecture enabled** (Turbo Modules)
+The requirements below apply to v3.
 
-> **Important**: This library requires the New Architecture (Turbo Modules) to be enabled. It does not support the legacy bridge.
+|              | Requirement                                                                                                                       |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| React Native | **0.80 or newer** (supported range: 0.80 – 0.89)                                                                                  |
+| Architecture | **New Architecture** (Turbo Modules)                                                                                              |
+| iOS          | 15.1+                                                                                                                             |
+| Android      | API level 24+ (Android 7.0)                                                                                                       |
+| Build tools  | Whatever your React Native version requires (Xcode, JDK 17+, Gradle, CocoaPods). The library doesn't add requirements of its own. |
+
+> **Important**: This library requires the New Architecture (Turbo Modules). It does not support the legacy bridge.
+> The New Architecture is always on from React Native 0.82. On 0.80 and 0.81 it's the default; don't turn it off (`newArchEnabled=false` / `RCT_NEW_ARCH_ENABLED=0`).
+
+### Compatibility
+
+The [v3 compatibility checks](CONTRIBUTING.md#compatibility-testing) cover iOS and Android on React Native 0.80, 0.82, 0.84, 0.88 and 0.89, including static and dynamic frameworks, Xcode 16.4 and AGP 9.
+
+Known limitations:
+
+- **iPad**: locks only apply when the app sets `UIRequiresFullScreen` ([iPad](#ipad)).
+- **Android 16+ large screens** (600dp and wider): the system ignores locks for apps targeting API 36+ ([details](#android-16-large-screens)).
+- **Upside-down**: iPhones without a Home button never rotate upside-down; some Android phones don't either.
+- **`<Modal>` on iOS**: a lock is suspended while a portrait-only modal is shown ([details](#using-modal-with-a-lock-ios)).
+
+Use `canLockOrientation()` to check at runtime whether locks are applied.
+
+Want to contribute? The development toolchain is described in the [contributing guide](CONTRIBUTING.md#prerequisites).
 
 ## Installation
+
+Install the stable version with npm or Yarn.
 
 ```sh
 npm install react-native-orientation-turbo
@@ -35,28 +62,69 @@ or
 yarn add react-native-orientation-turbo
 ```
 
+To stay on the v3 major version, use `react-native-orientation-turbo@3`.
+
+### Automatic setup
+
+From your app's root directory, run:
+
+```sh
+npx react-native-orientation-turbo setup
+```
+
+It applies the native setup described below:
+
+- **iOS:** adds `import OrientationTurbo` and the required `application(_:supportedInterfaceOrientationsFor:)` method to `AppDelegate.swift`, in both legacy and scene-based apps. When building with the **iOS 27 SDK or newer**, legacy apps also need the separate [scene lifecycle migration](docs/IOS_SCENES.md).
+- **Android:** nothing is required.
+
+Options:
+
+- `--lock <orientation>`: also lock orientation before React Native starts (see [Early Orientation Locking](#early-orientation-locking)), in `SceneDelegate.swift` or `AppDelegate.swift` and in `MainActivity.kt`. One of `portrait`, `portrait-upside-down`, `landscape-left`, `landscape-right`.
+- `--dry-run`: show what would change without writing anything.
+
+Running it again is safe: steps that are already set up are skipped. If a file doesn't look like the React Native template (for example an Objective-C `AppDelegate.mm`, a Java `MainActivity`, or an existing custom `supportedInterfaceOrientationsFor`), that step isn't changed: the command reports that the setup was not successful, prints the manual steps, and exits with a non-zero code. Follow the manual setup below in that case.
+
+If your AppDelegate already returns `OrientationTurbo.shared.getSupportedInterfaceOrientations()` (the 2.x setup), the command updates it to pass `window`. This keeps modal lock suspension and restoration local to the queried window's scene. Existing no-argument calls still work, but multi-window apps should forward `window` as shown below.
+
+Setup also checks Swift files in the AppDelegate folder and its subfolders, excluding dependency and build directories. A forwarding callback in a separate extension is recognized, and a legacy no-argument callback is upgraded in that file. Custom or unsupported callbacks require a manual update in the reported file.
+
+Comments and quoted examples do not count as setup. An existing early lock must match `--lock` and run before React Native startup (before `super.onCreate` on Android); otherwise the command reports the existing choice or unsupported placement and asks you to update it manually. If both AppDelegate and SceneDelegate contain startup code, setup reports the ambiguity.
+
+Then install pods (`cd ios && bundle exec pod install`) and rebuild the app.
+
+The command configures orientation support; it does not migrate your app's lifecycle. It warns when React Native starts in `AppDelegate`. A successful setup does not verify that the app can launch with your chosen SDK.
+
 ### iOS Setup
 
+These are the manual orientation setup steps. Automatic setup applies them for you. The SDK requirement below applies to both setup methods.
+
+#### iOS 27 SDK: scene lifecycle required
+
+Apps built with the **iOS 27 SDK or newer must use the UIScene lifecycle to launch on iOS 27 or newer**. Updating the device OS alone does not impose this requirement on apps built with an older SDK. React Native templates before 0.88 use the legacy lifecycle: [migrate those apps to scenes](docs/IOS_SCENES.md), or upgrade to a scene-based template. Adding the orientation callback alone does not perform this migration. Multiple windows are not required. See [Apple TN3187](https://developer.apple.com/documentation/technotes/tn3187-migrating-to-the-uikit-scene-based-life-cycle).
+
 1. Install pods:
+
 ```sh
-cd ios && pod install
+cd ios && bundle exec pod install
 ```
 
-2. Modify your `AppDelegate.swift` file:
+> **React Native 0.80 – 0.83 with Xcode 26.4 or newer:** React Native's own `fmt` dependency fails to compile (`call to consteval function ... is not a constant expression`). This isn't caused by this library; follow the workaround in React Native's issue tracker, or use React Native 0.84+, which ships prebuilt dependencies.
 
-**Add the import statement:**
-```swift
-import OrientationTurbo
-```
+2. Add the orientation support method to your `AppDelegate.swift`. This is required in **every** app, whether or not it uses a `SceneDelegate`:
 
-**Add the orientation support method:**
 ```swift
+import OrientationTurbo  // Add this import
+
+// Inside your AppDelegate class:
 func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
-  return OrientationTurbo.shared.getSupportedInterfaceOrientations()
+  return OrientationTurbo.shared.getSupportedInterfaceOrientations(for: window)
 }
 ```
 
-Your `AppDelegate.swift` should look like this:
+Where React Native starts depends on your app's lifecycle:
+
+**AppDelegate-only apps** (the React Native template up to 0.87, built with an SDK older than 27). React Native starts in `AppDelegate.swift`:
+
 ```swift
 import UIKit
 import React
@@ -66,14 +134,72 @@ import OrientationTurbo  // Add this import
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
-  // ... other code ...
-  
+  var window: UIWindow?
+
+  var reactNativeDelegate: ReactNativeDelegate?
+  var reactNativeFactory: RCTReactNativeFactory?
+
+  func application(
+    _ application: UIApplication,
+    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+  ) -> Bool {
+    // ... your existing React Native setup ...
+    return true
+  }
+
   // Add this method
   func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
-    return OrientationTurbo.shared.getSupportedInterfaceOrientations()
+    return OrientationTurbo.shared.getSupportedInterfaceOrientations(for: window)
   }
 }
 ```
+
+**SceneDelegate apps** (the React Native template from 0.88). React Native starts in `SceneDelegate.swift`, but the orientation method still goes in `AppDelegate.swift`:
+
+```swift
+import UIKit
+import OrientationTurbo  // Add this import
+
+@main
+class AppDelegate: UIResponder, UIApplicationDelegate {
+  func application(
+    _ application: UIApplication,
+    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+  ) -> Bool {
+    true
+  }
+
+  // Add this method
+  func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+    return OrientationTurbo.shared.getSupportedInterfaceOrientations(for: window)
+  }
+}
+```
+
+The [example app](example/ios/OrientationTurboExample) uses the SceneDelegate setup.
+
+3. Configure sensible orientation defaults in `Info.plist` (`UISupportedInterfaceOrientations`, and `UISupportedInterfaceOrientations~ipad` for iPad). UIKit uses these defaults when the app delegate does not supply an orientation mask. With the callback above, the library supplies the runtime app mask: a portrait-only plist does **not** prevent a landscape lock. UIKit also checks the visible controller's supported orientations and device/system restrictions. See [Apple's orientation callback documentation](https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application%28_%3Asupportedinterfaceorientationsfor%3A%29).
+
+On iPhones without a Home button, portrait upside-down locks are ignored without changing state or emitting a lock event. Other accepted locks record the requested state immediately; UIKit applies rotation asynchronously. A custom controller or system policy can prevent rotation, so `isLocked()` describes the request, not proof that the UI rotated. Use `getCurrentOrientation()` to read the UI orientation. Keep any app-specific orientation policy in your app and avoid requesting locks it disallows. Unlocking restores the library's `.all` mask; it does not restore the plist defaults.
+
+#### iPad
+
+iPadOS **ignores orientation locks for apps that support resizing**, which is the default. To lock orientation on iPad, the app has to opt out of resizing with `UIRequiresFullScreen`:
+
+```xml
+<key>UIRequiresFullScreen</key>
+<true/>
+```
+
+Apple has deprecated this key and recommends supporting all orientations instead ([TN3192](https://developer.apple.com/documentation/technotes/tn3192-migrating-your-app-from-the-deprecated-uirequiresfullscreen-key)). What we measured with a lock applied at launch:
+
+| iPadOS | Without `UIRequiresFullScreen` | With `UIRequiresFullScreen`                                            |
+| ------ | ------------------------------ | ---------------------------------------------------------------------- |
+| 18     | lock ignored                   | lock applied                                                           |
+| 26     | lock ignored                   | app opens in a window with the locked shape; the screen doesn't rotate |
+| 27     | lock ignored                   | lock applied                                                           |
+
+Use [`canLockOrientation()`](#canlockorientation-boolean) to find out at runtime whether locks will apply. Also note that iPhones without a Home button never support portrait upside-down.
 
 ### Android Setup
 
@@ -81,11 +207,41 @@ No additional setup required for Android.
 
 > **Note**: The library automatically syncs with your `AndroidManifest.xml` orientation settings. If you have `android:screenOrientation` set in your manifest, the library will respect and sync with those settings into state on initialization.
 
+#### Using `<Modal>` with a lock (iOS)
+
+React Native's `<Modal>` only supports portrait on iOS unless you set `supportedOrientations`. If the app is locked to landscape and you show a portrait-only Modal, UIKit would throw `UIApplicationInvalidInterfaceOrientation`. The library prevents the crash: while such a Modal is shown, the lock is suspended (the Modal appears in portrait and a warning is logged), and it's re-applied when the Modal closes.
+
+To keep the locked orientation while the Modal is open, list it in `supportedOrientations`:
+
+```tsx
+<Modal supportedOrientations={['landscape-left', 'landscape-right']}>
+  {/* ... */}
+</Modal>
+```
+
+#### Android 16+ large screens
+
+For apps that **target Android 16 (API 36) or higher**, Android **ignores orientation locks on displays with a smallest width of 600dp or more** (tablets, unfolded foldables): `android:screenOrientation` and `setRequestedOrientation()` have no effect there. Phones and folded foldables are not affected. See [Android 16 behavior changes](https://developer.android.com/about/versions/16/behavior-changes-16).
+
+Locks still apply on those screens when:
+
+- the app is a game (`android:appCategory="game"` in the manifest), or
+- the app opts out with the `PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY` property. This opt-out is **temporary**: it stops working once the app targets API 37.
+
+```xml
+<application ...>
+  <property android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
+            android:value="true" />
+</application>
+```
+
+`canLockOrientation()` returns `false` when locks won't apply. It can't detect users who switched the app back to its default behaviour in the device's aspect-ratio settings; for them, locks apply even though it returns `false`.
+
 ## Migration Guide
 
 If you're upgrading from a previous version, please check our [Migration Guide](docs/MIGRATION.md) for any breaking changes and upgrade instructions.
 
-**v2.2.0 Breaking Changes**: iOS native API changed from `OrientationTurboImpl.shared` to `OrientationTurbo.shared`. React Native usage remains unchanged.
+**Upgrading to 3.0**: requires React Native 0.80+. `LANDSCAPE_LEFT` / `LANDSCAPE_RIGHT` in `onOrientationChange` now match the locks (swapped compared to 2.x), and `getCurrentOrientation()` returns what the screen shows. See [2.x → 3.0](docs/MIGRATION.md#migrating-from-2x-to-30) for the full list.
 
 ## Usage
 
@@ -128,15 +284,15 @@ lockToPortrait(PortraitDirection.UPSIDE_DOWN);
 // Lock to landscape left
 lockToLandscape(LandscapeDirection.LEFT);
 
-// Lock to landscape right  
+// Lock to landscape right
 lockToLandscape(LandscapeDirection.RIGHT);
 
 // Unlock all orientations (allow rotation)
 unlockAllOrientations();
 
-// Get current orientation. If screen is locked - returns lock state, if not - returns current device orientation
+// Get the orientation currently displayed by the interface
 const currentOrientation = getCurrentOrientation();
-console.log(currentOrientation); // 'PORTRAIT' | 'LANDSCAPE_LEFT' | 'LANDSCAPE_RIGHT' | 'FACE_UP' | 'FACE_DOWN'
+console.log(currentOrientation); // 'PORTRAIT' | 'PORTRAIT_UPSIDE_DOWN' | 'LANDSCAPE_LEFT' | 'LANDSCAPE_RIGHT'
 
 // Check if orientation is currently locked
 const locked = isLocked();
@@ -149,12 +305,12 @@ console.log(autoRotateStatus); // { isAutoRotateEnabled: boolean, canDetectOrien
 // Subscribe to lock orientation changes
 onLockOrientationChange(({ orientation, isLocked }) => {
   // Your code there
-})
+});
 
 // Subscribe to device orientation changes
 onOrientationChange(({ orientation }) => {
   // Your code there
-})
+});
 ```
 
 ## API Reference
@@ -165,7 +321,7 @@ onOrientationChange(({ orientation }) => {
 
 Starts using native sensors to track device orientation changes.
 When device is physically rotates - sensors are detecting changes and expose it via `onOrientationChange` subscription.
-Drains battery faster and uses device power resources. 
+Drains battery faster and uses device power resources.
 Recommended to use only when sensors are needed and remove when not needed remove sensors tracking by using `stopOrientationTracking`.
 
 ```typescript
@@ -185,6 +341,7 @@ stopOrientationTracking();
 Locks the device orientation to portrait mode.
 
 **Parameters:**
+
 - `direction?`: `PortraitDirection.UP` or `PortraitDirection.UPSIDE_DOWN` or `undefined`
 
 ```typescript
@@ -195,12 +352,17 @@ lockToPortrait(PortraitDirection.UP);
 lockToPortrait(PortraitDirection.UPSIDE_DOWN);
 ```
 
+> **Note:** iPhones without a Home button don't support portrait upside-down. On those devices `lockToPortrait(PortraitDirection.UPSIDE_DOWN)` is ignored: `isLocked()` and the current lock stay as they were, and no lock event is sent.
+
 #### `lockToLandscape(direction: LandscapeDirection): void`
 
 Locks the device orientation to landscape mode in the specified direction.
 
 **Parameters:**
-- `direction`: `LandscapeDirection.LEFT` or `LandscapeDirection.RIGHT`
+
+- `direction`: `LandscapeDirection.LEFT` (bottom edge of the device on the left) or `LandscapeDirection.RIGHT` (bottom edge on the right)
+
+Any other value is ignored: the lock doesn't change, no event is sent, and a warning is logged. The same applies to `lockToPortrait` with a direction other than `UP` / `UPSIDE_DOWN`.
 
 ```typescript
 import { LandscapeDirection } from 'react-native-orientation-turbo';
@@ -219,9 +381,11 @@ unlockAllOrientations();
 
 #### `getCurrentOrientation(): string`
 
-Returns the current device orientation.
+Returns the orientation the **screen currently shows** (the UI orientation), on both platforms. This is not necessarily the locked orientation: for example, on Android 16+ large screens the system ignores locks, and this returns what is actually on screen. Use `isLocked()` to find out whether a lock was requested.
 
-**Returns:** `'PORTRAIT'` | `'LANDSCAPE_LEFT'` | `'LANDSCAPE_RIGHT'` | `'FACE_UP'` | `'FACE_DOWN'`
+On iOS the value updates once the interface finishes rotating, even when tracking is stopped. A read right after a lock call can still return the previous orientation.
+
+**Returns:** `'PORTRAIT'` | `'PORTRAIT_UPSIDE_DOWN'` | `'LANDSCAPE_LEFT'` | `'LANDSCAPE_RIGHT'` (see [Orientation](#orientation) for what left and right mean)
 
 ```typescript
 const orientation = getCurrentOrientation();
@@ -237,17 +401,31 @@ Returns whether the orientation is currently locked.
 const locked = isLocked();
 ```
 
+#### `canLockOrientation(): boolean`
+
+Returns whether the OS will apply orientation locks for this app.
+
+**Returns:** `false` where the system ignores locks: on iPad when the app supports resizing (no `UIRequiresFullScreen`, see [iPad](#ipad)), and on Android 16+ large screens for apps targeting API 36+ (see [Android 16+ large screens](#android-16-large-screens)). `true` otherwise.
+
+```typescript
+if (!canLockOrientation()) {
+  // Lay the UI out for any orientation instead of relying on a lock
+}
+```
+
 #### `getDeviceAutoRotateStatus(): DeviceAutoRotateStatus | null`
 
 **Android only.** Returns information about the device's auto-rotate settings and orientation detection capabilities.
 
-**Returns:** 
+**Returns:**
+
 - `DeviceAutoRotateStatus` object on Android
 - `null` on iOS (not supported)
 
 > **iOS Limitation:** This method is not available on iOS due to platform restrictions. See [iOS Auto-Rotate Detection Limitations](docs/IOS_AUTO_ROTATE_LIMITATIONS.md) for detailed explanation and alternative approaches.
 
 **DeviceAutoRotateStatus Properties:**
+
 - `isAutoRotateEnabled`: `boolean` - Whether auto-rotate is enabled in device settings
 - `canDetectOrientation`: `boolean` - Whether the device can detect orientation changes
 
@@ -267,9 +445,14 @@ if (status) {
 
 #### `onLockOrientationChange(callback: (subscription: LockOrientationSubscription) => void)`
 
-Subscribes to orientation changes and receives real-time updates.
+Reports lock and unlock requests.
+
+On Android, lock events follow request order and describe each request, even if a newer request has already updated `isLocked()`. The event describes the requested lock, rather than confirming that the screen has finished rotating.
+
+If no Activity is available, Android retains the latest lock or unlock and applies it when the React Native host resumes. Activity recreation also reapplies that request, without emitting another lock event. A resume doesn't override orientation changes made by other code on the same Activity (for example, a video player going fullscreen). Explicit requests take precedence over manifest defaults.
 
 **Parameters:**
+
 - `callback`: Function called when lock state orientation changes, receives `LockOrientationSubscription` object
 
 **Returns:** Subscription object with `remove()` method to unsubscribe
@@ -287,6 +470,7 @@ subscription.remove();
 ```
 
 **React Hook Example:**
+
 ```typescript
 import { useEffect, useRef } from 'react';
 import type { EventSubscription } from 'react-native';
@@ -314,10 +498,19 @@ const MyComponent = () => {
 
 #### `onOrientationChange(callback: (subscription: OrientationSubscription) => void)`
 
-Subscribes to orientation changes and receives real-time updates.
+Reports the physical device orientation while tracking is started. Events can arrive before or after the UI rotates, and can differ from the displayed orientation under a lock or when system auto-rotate is disabled. They do not signal completion of a UI transition.
+
+Use `getCurrentOrientation()` for a synchronous UI orientation read. For responsive layout, use React Native's [useWindowDimensions](https://reactnative.dev/docs/usewindowdimensions) or a view's [onLayout](https://reactnative.dev/docs/view#onlayout) to respond to the available size; neither is a rotation-animation completion event. v3.0 has no interface-orientation subscription.
+
+For notch and navigation-bar padding, use per-edge safe-area insets (for example [useSafeAreaInsets()](https://appandflow.github.io/react-native-safe-area-context/docs/api/use-safe-area-insets/) or `SafeAreaView` from `react-native-safe-area-context`); they follow the displayed UI on both platforms.
 
 **Parameters:**
+
 - `callback`: Function called when device physical orientation changes, receives `OrientationSubscription` object
+
+On Android the orientation comes from the accelerometer. A change is reported after readings stay within 30° of a new orientation for about 200 ms. Brief excursions are filtered; motion that remains in another zone long enough can still produce an event. This delay does not wait for Android's screen rotation. On iOS events follow device-orientation notifications, without the Android settling delay.
+
+On Android, leaving that zone or receiving an unknown reading cancels the pending event. Re-entering the zone requires a fresh 200 ms interval. Pausing or stopping tracking also cancels pending events.
 
 **Returns:** Subscription object with `remove()` method to unsubscribe
 
@@ -333,6 +526,7 @@ subscription.remove();
 ```
 
 **React Hook Example:**
+
 ```typescript
 import { useEffect, useRef } from 'react';
 import type { EventSubscription } from 'react-native';
@@ -364,17 +558,20 @@ const MyComponent = () => {
 
 ```typescript
 enum LandscapeDirection {
-  LEFT = 'LEFT',
-  RIGHT = 'RIGHT',
+  LEFT = 'LEFT', // bottom edge (home indicator / navigation bar side) on the left: device turned 90° clockwise
+  RIGHT = 'RIGHT', // bottom edge on the right: device turned 90° counter-clockwise
 }
 ```
+
+Left and right mean the same physical position on iOS and Android, for locks, `getCurrentOrientation()` and `onOrientationChange` alike.
+On iOS this is `UIInterfaceOrientation.landscapeLeft` / `landscapeRight`; on Android `SCREEN_ORIENTATION_REVERSE_LANDSCAPE` / `SCREEN_ORIENTATION_LANDSCAPE`.
 
 #### `PortraitDirection`
 
 ```typescript
 enum PortraitDirection {
   UP = 'UP',
-  UPSIDE_DOWN = 'UPSIDE_DOWN', // iOS only
+  UPSIDE_DOWN = 'UPSIDE_DOWN', // not supported on iPhones with Face ID
 }
 ```
 
@@ -383,6 +580,7 @@ enum PortraitDirection {
 ```typescript
 enum Orientation {
   PORTRAIT = 'PORTRAIT',
+  PORTRAIT_UPSIDE_DOWN = 'PORTRAIT_UPSIDE_DOWN',
   LANDSCAPE_LEFT = 'LANDSCAPE_LEFT',
   LANDSCAPE_RIGHT = 'LANDSCAPE_RIGHT',
   FACE_UP = 'FACE_UP', // iOS only
@@ -422,23 +620,49 @@ type DeviceAutoRotateStatus = {
 
 Lock orientation before React Native loads (useful for preventing orientation changes during app initialization/bootsplash):
 
-**iOS - AppDelegate.swift:**
+**iOS - AppDelegate-only apps (`AppDelegate.swift`):**
+
 ```swift
-func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-    // Lock orientation BEFORE React Native loads
-    OrientationTurbo.shared.lockToPortrait()
-    
-    // Your existing setup...
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+func application(
+  _ application: UIApplication,
+  didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+) -> Bool {
+  // Lock orientation BEFORE React Native loads
+  OrientationTurbo.shared.lockToPortrait()
+
+  // ... your existing React Native setup (factory.startReactNative(...)) ...
+  return true
+}
+```
+
+**iOS - SceneDelegate apps (`SceneDelegate.swift`):**
+
+```swift
+func scene(
+  _ scene: UIScene,
+  willConnectTo session: UISceneSession,
+  options connectionOptions: UIScene.ConnectionOptions
+) {
+  // ... create the window and the React Native factory ...
+
+  // Lock orientation BEFORE React Native loads
+  OrientationTurbo.shared.lockToPortrait()
+
+  reactNativeFactory?.startReactNative(
+    withModuleName: "YourAppName",
+    in: window,
+    connectionOptions: connectionOptions
+  )
 }
 ```
 
 **Android - MainActivity.kt:**
+
 ```kotlin
 override fun onCreate(savedInstanceState: Bundle?) {
     // Lock orientation BEFORE React Native loads
     OrientationTurbo.lockToPortrait(this)
-    
+
     super.onCreate(savedInstanceState)
 }
 ```
@@ -461,13 +685,89 @@ For comprehensive documentation on advanced features, early orientation locking,
 
 For detailed information on using the library natively in iOS and Android applications, including architecture, restrictions, and best practices, see **[Native Usage Guide](docs/NATIVE_USAGE.md)**.
 
+## Testing with Jest
+
+The library is a native module, so it can't run inside Jest. Use the bundled mock, which needs no extra Jest configuration (no `transformIgnorePatterns`):
+
+```js
+// jest.config.js
+module.exports = {
+  preset: '@react-native/jest-preset',
+  setupFiles: ['react-native-orientation-turbo/jest/setup'],
+};
+```
+
+Or mock it in a single test file:
+
+```ts
+jest.mock('react-native-orientation-turbo', () =>
+  require('react-native-orientation-turbo/jest/mock')
+);
+```
+
+Public API functions are `jest.fn()` mocks. The mock starts unlocked in portrait and keeps requested locks, physical orientation and displayed UI orientation separate. By default, supported locks and unlocked portrait/landscape rotations update the UI immediately. Lock events describe the request; orientation events describe the physical device. Callbacks run synchronously, without native rotation delays or Android's 200 ms settling interval.
+
+The mock always accepts portrait upside-down; on iPhones without a Home button, the native library ignores that request without changing lock state or emitting a lock event.
+
+Test helpers:
+
+- `__setDeviceOrientation(value)`: changes physical orientation and notifies listeners while tracking is on. Portrait/landscape readings also update the UI when unlocked or locks are ignored; `FACE_UP`/`FACE_DOWN` leave the UI unchanged.
+- `__setInterfaceOrientation(value)`: sets the displayed orientation without changing device orientation, requested locks or emitting events. Accepts only portrait/landscape values; invalid values throw `RangeError`. Later simulated locks/rotations can update the UI again.
+- `__setCanLockOrientation(false)`: makes subsequent lock/unlock requests leave the UI unchanged while still recording requested state and emitting lock events. Changing capability alone does not rotate the UI.
+- `__reset()`: resets all state, listeners and recorded API calls.
+
+```ts
+import {
+  getCurrentOrientation,
+  isLocked,
+  lockToLandscape,
+  LandscapeDirection,
+  onOrientationChange,
+  startOrientationTracking,
+} from 'react-native-orientation-turbo';
+import {
+  __reset,
+  __setDeviceOrientation,
+  __setInterfaceOrientation,
+  __setCanLockOrientation,
+} from 'react-native-orientation-turbo/jest/mock';
+
+beforeEach(() => __reset()); // state, listeners and recorded calls
+
+test('locks to landscape', () => {
+  lockToLandscape(LandscapeDirection.LEFT);
+  expect(lockToLandscape).toHaveBeenCalledWith('LEFT');
+});
+
+test('reacts to rotation', () => {
+  const listener = jest.fn();
+  onOrientationChange(listener);
+  startOrientationTracking();
+  __setDeviceOrientation('LANDSCAPE_RIGHT'); // only reaches listeners while tracking is on
+  expect(listener).toHaveBeenCalledWith({ orientation: 'LANDSCAPE_RIGHT' });
+});
+
+test('handles devices that ignore locks', () => {
+  __setCanLockOrientation(false); // e.g. iPad or Android large screen
+  lockToLandscape(LandscapeDirection.LEFT);
+  expect(isLocked()).toBe(true);
+  expect(getCurrentOrientation()).toBe('PORTRAIT');
+});
+
+test('reads the displayed orientation independently', () => {
+  __setDeviceOrientation('FACE_UP');
+  __setInterfaceOrientation('LANDSCAPE_RIGHT');
+  expect(getCurrentOrientation()).toBe('LANDSCAPE_RIGHT');
+});
+```
+
 ## Complete Example
 
 Please visit `example` folder on github page.
 
 ## Enabling New Architecture
 
-This library requires React Native's New Architecture (Turbo Modules). Please refer to React Native docs on how to enable it.
+This library requires React Native's New Architecture (Turbo Modules). It's always enabled from React Native 0.82, and enabled by default on 0.80 and 0.81. If you turned it off there, please refer to the React Native docs on how to enable it again.
 
 ## Contributing
 

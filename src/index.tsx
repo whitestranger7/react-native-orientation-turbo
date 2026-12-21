@@ -28,6 +28,9 @@ export const stopOrientationTracking = () => {
 
 /**
  * Locks to portrait
+ * On iOS, `UPSIDE_DOWN` on iPhones without a Home button is ignored (no state change, no event).
+ * Info.plist orientations are defaults; the required app delegate callback supplies the runtime mask.
+ * Accepted requests update state immediately; UIKit applies rotation asynchronously, subject to controller/system restrictions.
  * @platform iOS and Android
  */
 export const lockToPortrait = (direction?: PortraitDirection) => {
@@ -36,6 +39,7 @@ export const lockToPortrait = (direction?: PortraitDirection) => {
 
 /**
  * Locks to landscape
+ * Records the request immediately; UIKit applies rotation asynchronously, subject to controller/system restrictions.
  * @platform iOS and Android
  */
 export const lockToLandscape = (direction: LandscapeDirection) => {
@@ -66,6 +70,18 @@ export const getCurrentOrientation = (): Orientation => {
  */
 export const isLocked = () => {
   return OrientationTurbo.isLocked();
+};
+
+/**
+ * Checks whether the OS will apply orientation locks for this app
+ * Returns false where the system ignores locks: on iPad when the app supports resizing
+ * (no `UIRequiresFullScreen` in Info.plist), and on Android 16+ large screens
+ * (smallest width >= 600dp) for apps targeting API 36+
+ * @platform iOS and Android
+ * @returns boolean
+ */
+export const canLockOrientation = () => {
+  return OrientationTurbo.canLockOrientation();
 };
 
 /**

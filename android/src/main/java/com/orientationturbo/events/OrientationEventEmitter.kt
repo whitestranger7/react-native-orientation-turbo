@@ -3,6 +3,7 @@ package com.orientationturbo.events
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReadableMap
 import com.orientationturbo.core.OrientationManager
+import com.orientationturbo.enums.Orientation
 
 internal class OrientationEventEmitter(
   private val orientationManager: OrientationManager,
@@ -16,16 +17,14 @@ internal class OrientationEventEmitter(
     emitOnOrientationChange(eventData)
   }
 
-  fun onLockOrientationChange() {
+  fun onLockOrientationChange(lockedOrientation: Orientation?) {
     val eventData = Arguments.createMap().apply {
-      val isOrientationLocked = orientationManager.getIsLocked()
-      val currentLockedOrientation = orientationManager.getLockedOrientation()
-      if (isOrientationLocked) {
-        putString("orientation", currentLockedOrientation.value)
+      if (lockedOrientation != null) {
+        putString("orientation", lockedOrientation.value)
       } else {
         putNull("orientation")
       }
-      putBoolean("isLocked", isOrientationLocked)
+      putBoolean("isLocked", lockedOrientation != null)
     }
     emitOnLockOrientationChange(eventData)
   }

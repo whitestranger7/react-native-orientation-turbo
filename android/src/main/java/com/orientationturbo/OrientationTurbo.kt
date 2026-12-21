@@ -2,9 +2,12 @@ package com.orientationturbo
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.content.pm.ActivityInfo
+import com.orientationturbo.core.DisplayOrientation
+import com.orientationturbo.core.OrientationController
+import com.orientationturbo.core.OrientationLockSupport
 import com.orientationturbo.enums.LandscapeDirection
 import com.orientationturbo.enums.Orientation
+import com.orientationturbo.enums.PortraitDirection
 
 /**
  * OrientationTurbo - Shared controller for orientation management
@@ -19,8 +22,16 @@ object OrientationTurbo {
   @SuppressLint("SourceLockedOrientationActivity")
   @JvmStatic
   fun lockToPortrait(activity: Activity) {
-    activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-    OrientationState.setState(Orientation.PORTRAIT, true)
+    OrientationController.lock(activity, Orientation.PORTRAIT)
+  }
+
+  /**
+   * Locks the device to portrait orientation in the given direction
+   */
+  @SuppressLint("SourceLockedOrientationActivity")
+  @JvmStatic
+  fun lockToPortrait(activity: Activity, direction: PortraitDirection) {
+    OrientationController.lock(activity, OrientationController.portraitOrientation(direction))
   }
 
   /**
@@ -28,20 +39,7 @@ object OrientationTurbo {
    */
   @JvmStatic
   fun lockToLandscape(activity: Activity, direction: LandscapeDirection) {
-    when (direction) {
-      LandscapeDirection.LEFT -> {
-        activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
-        OrientationState.setState(Orientation.LANDSCAPE_LEFT, true)
-      }
-      LandscapeDirection.RIGHT -> {
-        activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        OrientationState.setState(Orientation.LANDSCAPE_RIGHT, true)
-      }
-      else -> {
-        activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
-        OrientationState.setState(Orientation.LANDSCAPE_LEFT, true)
-      }
-    }
+    OrientationController.lock(activity, OrientationController.landscapeOrientation(direction))
   }
 
   /**
@@ -49,12 +47,20 @@ object OrientationTurbo {
    */
   @JvmStatic
   fun unlockAllOrientations(activity: Activity) {
-    activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-    OrientationState.setState(Orientation.PORTRAIT, false)
+    OrientationController.unlock(activity)
   }
 
   /**
-   * Gets the current orientation (locked orientation if locked, device orientation if unlocked)
+   * Gets the orientation the screen currently shows
+   */
+  @JvmStatic
+  fun getCurrentOrientation(activity: Activity): Orientation {
+    return DisplayOrientation.currentOrientation(activity, activity) ?: OrientationState.getCurrentOrientation()
+  }
+
+  /**
+   * Gets the current orientation from the stored state (locked orientation if locked, device orientation if unlocked).
+   * Prefer getCurrentOrientation(activity), which returns what the screen shows.
    */
   @JvmStatic
   fun getCurrentOrientation(): Orientation {
@@ -70,10 +76,19 @@ object OrientationTurbo {
   }
 
   /**
-   * Gets the currently locked orientation
+   * Checks whether the system applies orientation locks for this app
+   * (false on Android 16+ large screens for apps targeting API 36+)
+   */
+  @JvmStatic
+  fun canLockOrientation(activity: Activity): Boolean {
+    return OrientationLockSupport.canLockOrientation(activity, activity)
+  }
+
+  /**
+   * Gets the currently locked orientation (PORTRAIT when unlocked)
    */
   @JvmStatic
   fun getLockedOrientation(): Orientation {
-    return OrientationState.getLockedOrientation()
+    return OrientationState.getLockedOrientation() ?: Orientation.PORTRAIT
   }
 }

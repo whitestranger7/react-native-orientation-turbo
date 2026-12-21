@@ -1,21 +1,12 @@
 package com.orientationturbo.core
 
-import com.orientationturbo.enums.LandscapeDirection
 import com.orientationturbo.enums.Orientation
 import com.orientationturbo.OrientationState
 
-import android.content.pm.ActivityInfo
+import android.util.Log
 import com.facebook.react.bridge.ReactApplicationContext
-import com.facebook.react.bridge.UiThreadUtil
 
 internal class OrientationManager(private val reactContext: ReactApplicationContext) {
-  private fun setOrientation(orientation: Int) {
-    UiThreadUtil.runOnUiThread {
-      val activity = reactContext.currentActivity
-      activity?.requestedOrientation = orientation
-    }
-  }
-
   fun getCurrentDeviceOrientation(): Orientation {
     return OrientationState.getCurrentDeviceOrientation()
   }
@@ -28,7 +19,8 @@ internal class OrientationManager(private val reactContext: ReactApplicationCont
     return OrientationState.isLocked()
   }
 
-  fun getLockedOrientation(): Orientation {
+  /** `null` when unlocked */
+  fun getLockedOrientation(): Orientation? {
     return OrientationState.getLockedOrientation()
   }
 
@@ -37,38 +29,34 @@ internal class OrientationManager(private val reactContext: ReactApplicationCont
   }
 
   fun lockToPortrait(direction: String?) {
-    when (direction) {
-      "UPSIDE_DOWN" -> {
-        // Note: Android rarely supports upside-down orientation
-        // Currently this type will just set Orientation to Portrait
-        OrientationState.setState(Orientation.PORTRAIT, true)
-      }
-      else -> {
-        setOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
-        OrientationState.setState(Orientation.PORTRAIT, true)
-      }
+    val orientation = OrientationController.portraitOrientation(direction)
+    if (orientation == null) {
+      Log.w(TAG, "lockToPortrait ignored: invalid direction \"$direction\" (expected UP or UPSIDE_DOWN)")
+      return
     }
+    OrientationController.lock({ reactContext.currentActivity }, orientation)
   }
 
   fun lockToLandscape(direction: String) {
-    when (direction) {
-      LandscapeDirection.LEFT.value -> {
-        setOrientation(ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE)
-        OrientationState.setState(Orientation.LANDSCAPE_LEFT, true)
-      }
-      LandscapeDirection.RIGHT.value -> {
-        setOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
-        OrientationState.setState(Orientation.LANDSCAPE_RIGHT, true)
-      }
-      else -> {
-        setOrientation(ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE)
-        OrientationState.setState(Orientation.LANDSCAPE_LEFT, true)
-      }
+    val orientation = OrientationController.landscapeOrientation(direction)
+    if (orientation == null) {
+      Log.w(TAG, "lockToLandscape ignored: invalid direction \"$direction\" (expected LEFT or RIGHT)")
+      return
     }
+    OrientationController.lock({ reactContext.currentActivity }, orientation)
+  }
+
+  /** What the screen shows; falls back to the stored state when there's no display to read */
+  fun getUiOrientation(): Orientation {
+    return DisplayOrientation.currentOrientation(reactContext, reactContext.currentActivity)
+      ?: OrientationState.getCurrentOrientation()
   }
 
   fun unlockAllOrientations() {
-    setOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED)
-    OrientationState.setState(Orientation.PORTRAIT, false)
+    OrientationController.unlock { reactContext.currentActivity }
+  }
+
+  private companion object {
+    const val TAG = "OrientationTurbo"
   }
 }
