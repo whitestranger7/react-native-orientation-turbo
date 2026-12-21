@@ -1,10 +1,14 @@
 # Migrating an older React Native app to scenes
 
+Scene adoption is independent of the [library version](../README.md#compatibility). Both v3 (CocoaPods only) and v4 beta (SwiftPM only) support scene-based hosts.
+
 Apps built with the **iOS 27 SDK or newer need the UIScene lifecycle to launch on iOS 27 or newer**. This is a UIKit requirement, independent of Orientation Turbo. Apps built with an older SDK can continue using their legacy lifecycle after an OS update. See [Apple TN3187](https://developer.apple.com/documentation/technotes/tn3187-migrating-to-the-uikit-scene-based-life-cycle).
 
-React Native 0.88's template already uses scenes. For an app based on the 0.80–0.87 templates, adopt scenes or upgrade the native template. The library's `setup` command configures orientation callbacks and early locks; it does not change your lifecycle. It warns when it finds React Native starting in `AppDelegate`, without guessing which SDK your build uses. It does not validate scene configuration in customized apps.
+The React Native 0.89 template uses scenes. For v4 beta, use the [SwiftPM example](../example/ios/OrientationTurboExample) as the reference for AppDelegate and SceneDelegate. The orientation setup command configures callbacks and early locks. It cannot convert the app lifecycle.
 
-The following single-window example uses the React Native 0.80 factory API. It keeps the iOS 15.1 deployment target and works with older supported SDKs too. Scene adoption does not require enabling multiple windows.
+### Older host templates
+
+The following single-window example uses the React Native 0.80 factory API for v3 apps. Apps moving to v4 beta must also upgrade to React Native 0.89 or newer. Scene adoption does not require enabling multiple windows.
 
 ## Move window and React Native startup into SceneDelegate
 
@@ -104,10 +108,10 @@ Use the actual Swift module and class name if your delegate differs. A `SceneDel
 
 Rebuild, install, and launch on an iOS 27 simulator or device with the iOS 27 SDK. A successful compile does not verify lifecycle integration. Check that the React Native screen appears, the early lock applies, and runtime locks and unlocking still work. Also test background/foreground transitions and any deep links or notification entry points your app supports. Test the oldest OS and Xcode versions your app supports before shipping.
 
-The repository tests this migration on a fresh **RN 0.80.0** consumer using the packed library:
+Test the current scene-based template with the packed SwiftPM library.
 
 ```sh
-scripts/compat-test.sh 0.80.0 --skip-android --ios-scene-smoke
+scripts/compat-test.sh 0.89.1 --skip-android --ios-smoke
 ```
 
-This opt-in check migrates only the generated test app, builds Release with bundled JavaScript, and launches it without Metro on an iPhone simulator whose runtime major matches the build SDK (27 or newer). It fails if the process exits during the first 15 seconds and saves a screenshot in `logs/ios-launch.png`. Review the screenshot to verify that React Native rendered; process survival alone does not establish UI correctness. The separate Xcode 27.1 CI lane uploads these logs and the screenshot on every run. It follows the existing non-blocking policy for GitHub's preview Xcode 27 runner.
+This check builds a Release app with bundled JavaScript and launches it without Metro on a matching iPhone simulator. It fails if the process exits during the first 15 seconds. Review `logs/ios-launch.png` to confirm rendering and use the [manual tests](TESTING.md) to check interactions.

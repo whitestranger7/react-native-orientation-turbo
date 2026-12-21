@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.0-beta.0] - Unreleased
+
+- Both v3 and v4 beta are actively supported. The v4 prerelease uses the opt-in npm `beta` tag. The `latest` tag is reserved for stable releases.
+- **Breaking change** — v4 beta requires React Native 0.89 or newer and uses SwiftPM exclusively on iOS. Use v3 for CocoaPods.
+- The setup command adds SwiftPM discovery for new app configurations. See the [migration guide](docs/MIGRATION.md#migrating-from-3x-to-40) for existing apps.
+- The JavaScript API, Swift import and Android orientation behavior are unchanged.
+
 ## [3.0.0-rc.0] - 2026-10-28
 
 Release candidate for 3.0.0, published under the npm `next` tag: `npm install react-native-orientation-turbo@next`.

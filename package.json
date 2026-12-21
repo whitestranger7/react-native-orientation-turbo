@@ -1,10 +1,10 @@
 {
   "name": "react-native-orientation-turbo",
-  "version": "3.0.0-rc.0",
+  "version": "4.0.0-beta.0",
   "description": "Orientation locking and tracking for React Native (New Architecture, TurboModule)",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
-  "bin": "./bin/react-native-orientation-turbo.js",
+  "bin": "bin/react-native-orientation-turbo.js",
   "exports": {
     ".": {
       "react-native-orientation-turbo-source": "./src/index.tsx",
@@ -23,19 +23,18 @@
     "lib",
     "bin",
     "jest",
+    "CHANGELOG.md",
     "android",
     "ios",
     "cpp",
-    "*.podspec",
-    "react-native.config.js",
     "!ios/build",
+    "!ios/Native/Tests",
     "!android/build",
     "!android/gradle",
     "!android/gradlew",
     "!android/gradlew.bat",
     "!android/local.properties",
     "!android/src/test",
-    "!ios/Tests",
     "!**/__tests__",
     "!**/__fixtures__",
     "!**/__mocks__",
@@ -49,7 +48,7 @@
     "clean": "del-cli android/build example/android/build example/android/app/build example/ios/build lib",
     "prepare": "bob build",
     "release": "release-it --no-increment",
-    "sync": "yarn && cd example && yarn pod:install && yarn android:codegen"
+    "sync": "yarn && yarn example spm && yarn example android:codegen"
   },
   "keywords": [
     "react-native",
@@ -74,7 +73,8 @@
   },
   "homepage": "https://github.com/whitestranger7/react-native-orientation-turbo#readme",
   "publishConfig": {
-    "registry": "https://registry.npmjs.org/"
+    "registry": "https://registry.npmjs.org/",
+    "tag": "beta"
   },
   "devDependencies": {
     "@babel/core": "7.29.21",
@@ -103,7 +103,7 @@
   },
   "peerDependencies": {
     "react": "*",
-    "react-native": ">=0.80.0"
+    "react-native": ">=0.89.0"
   },
   "workspaces": [
     "example"
@@ -130,10 +130,12 @@
   },
   "release-it": {
     "npm": {
-      "publish": true
+      "publish": true,
+      "tag": "beta"
     },
     "github": {
-      "release": false
+      "release": false,
+      "preRelease": true
     },
     "plugins": {
       "@release-it/conventional-changelog": {
@@ -180,5 +182,9 @@
     "languages": "kotlin-objc",
     "type": "turbo-module",
     "version": "0.51.1"
+  },
+  "swiftpmConfig": {
+    "name": "OrientationTurbo",
+    "scaffold": false
   }
 }

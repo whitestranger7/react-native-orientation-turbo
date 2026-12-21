@@ -7,11 +7,6 @@ APP_PATH="$1"
 LOG_DIR="$2"
 [[ -s "$APP_PATH/main.jsbundle" ]] || { echo 'Expected a Release app with bundled JavaScript' >&2; exit 1; }
 SDK_MAJOR="$(xcrun --sdk iphonesimulator --show-sdk-version | cut -d. -f1)"
-if (( SDK_MAJOR < 27 )); then
-  echo 'The scene-migration smoke check requires the iOS 27 SDK or newer.' >&2
-  exit 1
-fi
-
 DEVICE_ID="$(xcrun simctl list devices available --json | node -e '
 let data = "";
 process.stdin.on("data", chunk => data += chunk);

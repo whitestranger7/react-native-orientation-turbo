@@ -540,3 +540,51 @@ describe('CLI', () => {
     }
   );
 });
+
+describe('SwiftPM autolinking', () => {
+  it('creates an explicit iOS entry once and leaves Android discovery enabled', () => {
+    const root = makeApp('rn-0.88');
+    const config = path.join(root, 'react-native.config.cjs');
+    const plan = planSetup({ appRoot: root });
+    expect(fs.existsSync(config)).toBe(false);
+    applyPlan(plan);
+    expect(require(config)).toEqual({
+      dependencies: {
+        'react-native-orientation-turbo': { platforms: { ios: {} } },
+      },
+    });
+    expect(applyPlan(planSetup({ appRoot: root }))).toEqual([]);
+  });
+
+  it.each(['js', 'cjs', 'mjs', 'ts'])(
+    'preserves custom .%s config without executing it',
+    (ext) => {
+      const root = makeApp('rn-0.88');
+      const file = path.join(root, `react-native.config.${ext}`);
+      const original = 'throw new Error("custom config")';
+      fs.writeFileSync(file, original);
+      const steps = runSetup(root);
+      expect(steps).toContainEqual(
+        expect.objectContaining({
+          file,
+          status: 'warning',
+          title: 'SwiftPM autolinking',
+        })
+      );
+      expect(fs.readFileSync(file, 'utf8')).toBe(original);
+      expect(
+        fs
+          .readdirSync(root)
+          .filter((name) => name.startsWith('react-native.config.'))
+      ).toHaveLength(1);
+    }
+  );
+
+  it('leaves Android-only projects alone', () => {
+    const root = fs.mkdtempSync(
+      path.join(os.tmpdir(), 'orientation-android-only-')
+    );
+    runSetup(root);
+    expect(fs.readdirSync(root)).toEqual([]);
+  });
+});
