@@ -194,7 +194,7 @@ Our pre-commit hooks verify that the linter and tests pass when committing.
 
 The stable v3 line uses `latest`. The v4 beta uses `beta` so installing the library without a tag continues to select the stable release. Keep `publishConfig.tag` and `release-it.npm.tag` set to `beta` throughout the beta period.
 
-Before publishing, check the version in `package.json` and the changelog. Preview the release and confirm the npm command includes `--tag beta`.
+Before publishing, check that `CHANGELOG.md` has an entry matching the version in `package.json`. The preview reads that entry. Confirm the npm command includes `--tag beta`. The npm prepublish check rejects a missing or different tag to protect the stable channel.
 
 ```sh
 yarn release --dry-run
