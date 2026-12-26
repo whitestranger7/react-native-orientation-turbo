@@ -2,7 +2,7 @@
 
 A React Native library for controlling device orientation with support for locking to portrait, landscape orientations, and real-time orientation change subscriptions. Built with **Turbo Modules** for optimal performance.
 
-**Both v3 and v4 beta are actively maintained and supported.** Use [v3](https://github.com/whitestranger7/react-native-orientation-turbo/tree/v3#installation) for CocoaPods or [v4 beta](#installation) for Swift Package Manager (SwiftPM). The v4 beta has no CocoaPods support. If your app uses v3, you can keep receiving updates without migrating.
+**Both v3 and v4 beta are actively maintained and supported.** Use [v3 stable](https://github.com/whitestranger7/react-native-orientation-turbo/tree/v3#installation) for CocoaPods or [v4 beta](#v4-beta-with-swiftpm) for Swift Package Manager (SwiftPM). The v4 beta has no CocoaPods support. If your app uses v3, you can keep receiving updates without migrating.
 
 ## Features
 
@@ -22,14 +22,14 @@ Both lines require the React Native New Architecture, iOS 15.1+ or Android API 2
 
 ### Compatibility
 
-| Supported line | npm channel after publication | React Native | iOS | Android |
+| Supported line | npm tag | React Native | iOS | Android |
 | --- | --- | --- | --- | --- |
 | [v3 stable](https://github.com/whitestranger7/react-native-orientation-turbo/tree/v3#installation) | `latest` (default) | 0.80 through 0.89 tested | CocoaPods only | Gradle |
-| [v4 beta](#installation) | `beta` (opt-in) | 0.89.0 or newer, tested on 0.89.0 and 0.89.1 | SwiftPM only | Gradle |
+| [v4 beta](#v4-beta-with-swiftpm) | `beta` (opt-in) | 0.89.0 or newer, tested on 0.89.0 and 0.89.1 | SwiftPM only | Gradle |
 
-**On React Native 0.89, either line is supported.** Existing CocoaPods apps can stay on v3. New Community CLI apps on macOS use SwiftPM by default and should use v4 beta. Upgrading React Native alone does not migrate an app. To switch, follow the [v3 to v4 beta migration guide](docs/MIGRATION.md#migrating-from-3x-to-40).
+**On React Native 0.89, either line is supported.** Existing CocoaPods apps can stay on v3. New Community CLI apps on macOS use SwiftPM by default and should use v4 beta. Upgrading React Native alone does not migrate an app. To switch, follow the [v3 to v4 beta migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v4/docs/MIGRATION.md#migrating-from-3x-to-40).
 
-React Native [0.87 and 0.88 offered experimental SwiftPM support](https://reactnative.dev/blog/2026/10/19/react-native-0.88). The v4 beta minimum is [0.89.0](https://reactnative.dev/blog/2026/12/09/react-native-0.89) on both platforms. The peer range `>=0.89.0` allows later versions. The table lists the versions verified so far. Use the React version required by your React Native release (`^19.3.0` for 0.89.0 and 0.89.1). On 0.80 and 0.81 keep the New Architecture enabled.
+React Native [0.87 and 0.88 offered experimental SwiftPM support](https://reactnative.dev/blog/2026/10/19/react-native-0.88). The v4 beta minimum is [0.89.0](https://reactnative.dev/blog/2026/12/09/react-native-0.89) on both platforms. The peer range `>=0.89.0` allows later versions. The table lists the versions verified so far. Use the React version required by your React Native release (`^19.3.0` for 0.89.0 and 0.89.1). On v3 with React Native 0.80 or 0.81 keep the New Architecture enabled.
 
 Known limitations:
 
@@ -40,15 +40,15 @@ Known limitations:
 
 Use `canLockOrientation()` to check at runtime whether locks are applied.
 
-Want to contribute? The development toolchain is described in the [contributing guide](CONTRIBUTING.md#prerequisites).
+Want to contribute? The development toolchain is described in the [contributing guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v4/CONTRIBUTING.md#prerequisites).
 
 ## Installation
 
-For **v3 with CocoaPods**, follow the [v3 installation guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v3/README.md#installation). Once v3 is published as `latest`, a plain `npm install react-native-orientation-turbo` installs v3. Use `react-native-orientation-turbo@3` to stay on that major version.
+For **v3 with CocoaPods**, follow the [v3 installation guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v3/README.md#installation). The default install, `npm install react-native-orientation-turbo`, selects v3 (`latest`). Use `react-native-orientation-turbo@3` to stay on that major version.
 
 ### v4 beta with SwiftPM
 
-After the beta is published, opt in with npm or Yarn.
+To opt into the SwiftPM beta, choose the `beta` tag explicitly.
 
 ```sh
 npm install react-native-orientation-turbo@beta
@@ -60,7 +60,7 @@ or
 yarn add react-native-orientation-turbo@beta
 ```
 
-To pin this build after publication, use `npm install --save-exact react-native-orientation-turbo@4.0.0-beta.0`. To try it locally before publication, run `yarn prepare && npm pack --ignore-scripts` in the v4 checkout, then run `npm install /path/to/react-native-orientation-turbo-4.0.0-beta.0.tgz` in your app.
+To pin this build, use `npm install --save-exact react-native-orientation-turbo@4.0.0-beta.0`. To try a local build, run `yarn prepare && npm pack --ignore-scripts` in the v4 checkout, then run `npm install /path/to/react-native-orientation-turbo-4.0.0-beta.0.tgz` in your app.
 
 React Native resolves the JavaScript spec and local Swift packages together from the installed npm package. The host app supplies the React Native binaries and generated code. Adding the repository URL directly in Xcode is unsupported.
 
@@ -74,7 +74,7 @@ npx react-native-orientation-turbo setup
 
 It applies the native setup described below:
 
-- **iOS:** adds `import OrientationTurbo` and the required `application(_:supportedInterfaceOrientationsFor:)` method to `AppDelegate.swift`, in both legacy and scene-based apps. When building with the **iOS 27 SDK or newer**, legacy apps also need the separate [scene lifecycle migration](docs/IOS_SCENES.md).
+- **iOS:** adds `import OrientationTurbo` and the required `application(_:supportedInterfaceOrientationsFor:)` method to `AppDelegate.swift`, in both legacy and scene-based apps. When building with the **iOS 27 SDK or newer**, legacy apps also need the separate [scene lifecycle migration](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v4/docs/IOS_SCENES.md).
 - **Android:** nothing is required.
 
 Options:
@@ -100,11 +100,11 @@ These are the manual orientation setup steps. Automatic setup applies them for y
 
 #### iOS 27 SDK: scene lifecycle required
 
-Apps built with the **iOS 27 SDK or newer must use the UIScene lifecycle to launch on iOS 27 or newer**. Updating the device OS alone does not impose this requirement on apps built with an older SDK. React Native templates before 0.88 use the legacy lifecycle: [migrate those apps to scenes](docs/IOS_SCENES.md), or upgrade to a scene-based template. Adding the orientation callback alone does not perform this migration. Multiple windows are not required. See [Apple TN3187](https://developer.apple.com/documentation/technotes/tn3187-migrating-to-the-uikit-scene-based-life-cycle).
+Apps built with the **iOS 27 SDK or newer must use the UIScene lifecycle to launch on iOS 27 or newer**. Updating the device OS alone does not impose this requirement on apps built with an older SDK. React Native templates before 0.88 use the legacy lifecycle: [migrate those apps to scenes](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v4/docs/IOS_SCENES.md), or upgrade to a scene-based template. Adding the orientation callback alone does not perform this migration. Multiple windows are not required. See [Apple TN3187](https://developer.apple.com/documentation/technotes/tn3187-migrating-to-the-uikit-scene-based-life-cycle).
 
 #### Swift Package Manager
 
-Use a SwiftPM app with `@react-native/community-cli-plugin` at the same version as `react-native`. Follow the [migration guide](docs/MIGRATION.md#migrating-from-3x-to-40) first if the app still uses CocoaPods.
+Use a SwiftPM app with `@react-native/community-cli-plugin` at the same version as `react-native`. Follow the [migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v4/docs/MIGRATION.md#migrating-from-3x-to-40) first if the app still uses CocoaPods.
 
 1. Enable iOS discovery in the app's React Native config. Community CLI 21.1.2 needs an explicit entry for a library without a podspec. Merge the dependency into your existing config or use this as `react-native.config.cjs` in the app root.
 
@@ -184,7 +184,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 }
 ```
 
-The [example app](example/ios/OrientationTurboExample) uses the SceneDelegate setup.
+The [example app](https://github.com/whitestranger7/react-native-orientation-turbo/tree/v4/example/ios/OrientationTurboExample) uses the SceneDelegate setup.
 
 3. Configure sensible orientation defaults in `Info.plist` (`UISupportedInterfaceOrientations`, and `UISupportedInterfaceOrientations~ipad` for iPad). UIKit uses these defaults when the app delegate does not supply an orientation mask. With the callback above, the library supplies the runtime app mask: a portrait-only plist does **not** prevent a landscape lock. UIKit also checks the visible controller's supported orientations and device/system restrictions. See [Apple's orientation callback documentation](https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application%28_%3Asupportedinterfaceorientationsfor%3A%29).
 
@@ -247,7 +247,7 @@ Locks still apply on those screens when:
 
 ## Migration Guide
 
-If you're upgrading from a previous version, please check our [Migration Guide](docs/MIGRATION.md) for any breaking changes and upgrade instructions.
+For changes from earlier releases, see the [Migration Guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v4/docs/MIGRATION.md) for any breaking changes and upgrade instructions.
 
 Only migrate a supported 3.x app to v4 beta when it uses React Native 0.89+ and all its iOS dependencies can build with SwiftPM. The JavaScript API and native orientation callbacks are unchanged. Apps coming from 2.x should also review the 3.0 changes to landscape directions and UI orientation reads.
 
@@ -430,7 +430,7 @@ if (!canLockOrientation()) {
 - `DeviceAutoRotateStatus` object on Android
 - `null` on iOS (not supported)
 
-> **iOS Limitation:** This method is not available on iOS due to platform restrictions. See [iOS Auto-Rotate Detection Limitations](docs/IOS_AUTO_ROTATE_LIMITATIONS.md) for detailed explanation and alternative approaches.
+> **iOS Limitation:** This method is not available on iOS due to platform restrictions. See [iOS Auto-Rotate Detection Limitations](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v4/docs/IOS_AUTO_ROTATE_LIMITATIONS.md) for detailed explanation and alternative approaches.
 
 **DeviceAutoRotateStatus Properties:**
 
@@ -689,9 +689,9 @@ The library automatically syncs with your Android manifest orientation settings:
 
 Early orientation locks are automatically synchronized with your JavaScript context when the library initializes, ensuring consistent state across native and JavaScript.
 
-For comprehensive documentation on advanced features, early orientation locking, state synchronization, and integration patterns, see **[Advanced Usage Guide](docs/ADVANCED_USAGE.md)**.
+For comprehensive documentation on advanced features, early orientation locking, state synchronization, and integration patterns, see **[Advanced Usage Guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v4/docs/ADVANCED_USAGE.md)**.
 
-For detailed information on using the library natively in iOS and Android applications, including architecture, restrictions, and best practices, see **[Native Usage Guide](docs/NATIVE_USAGE.md)**.
+For detailed information on using the library natively in iOS and Android applications, including architecture, restrictions, and best practices, see **[Native Usage Guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v4/docs/NATIVE_USAGE.md)**.
 
 ## Testing with Jest
 
@@ -775,7 +775,7 @@ Please visit `example` folder on github page.
 
 ## Contributing
 
-See the [contributing guide](CONTRIBUTING.md) to learn how to contribute to the repository and the development workflow.
+See the [contributing guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v4/CONTRIBUTING.md) to learn how to contribute to the repository and the development workflow.
 
 ## License
 

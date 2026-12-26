@@ -147,9 +147,7 @@ xcodebuild test -scheme OrientationTurboCore \
 
 ### Manual testing
 
-The example app opens a test screen that exercises the whole API. Changes to native code, the build setup or the public API must be tested by hand on real devices or simulators, following the device and test matrix in **[docs/TESTING.md](docs/TESTING.md)**.
-
-Record release results in **[docs/RELEASE_VERIFICATION.md](docs/RELEASE_VERIFICATION.md)** with the tested commit/package hash, device and OS, RN version, SDK/toolchain, test IDs, outcomes and evidence links. Keep missing results unverified. A green build, unit-test run or implementation issue marked Done does not establish a manual pass; update the verification issues only when their required results are recorded.
+For changes to native code, the build setup or the public API, use the example app to test the affected behavior on devices or simulators. Describe what you tested and the results in your pull request.
 
 ### Compatibility
 
@@ -169,9 +167,7 @@ scripts/compat-test.sh 0.89.1 --skip-ios --android-agp9
 
 When adding a React Native release, keep the minimum patch in CI and extend the matrix after verifying the CLI, the React peer and the generated Swift package paths. The AGP 9 migration helper targets the 0.89 template specifically.
 
-These checks install a local npm archive in a fresh CLI app, run the published setup command, typecheck the consumer and exercise the Jest mock. The iOS check runs SwiftPM update, verifies the autolinked product and generated spec, builds Release and checks the linked TurboModule symbol. The smoke check launches that app without Metro. On Xcode 27.1 the workflow also enables React Native's `RN_STRICT_API=1` for the host and generated code. The verifier checks the project marker and resolves the actual autolinked manifest back to the installed package. The AGP 9 variant enables built-in Kotlin and the new DSL only in the generated Android host.
-
-Use [release verification](docs/RELEASE_VERIFICATION.md) to record results. A successful build alone does not establish orientation behavior.
+Community CLI 21.1.2 uses `pod deintegrate` to convert its own iOS template during initialization. The compatibility script removes the leftover template Podfile before installing the local npm archive. It runs the installed CLI twice to check that setup is repeatable, typechecks the consumer and exercises the Jest mock. The iOS check runs SwiftPM update, verifies the autolinked product and generated spec, builds Release and checks the linked TurboModule symbol. The smoke check launches that app without Metro. On Xcode 27.1 the workflow also enables React Native's `RN_STRICT_API=1` for the host and generated code. The verifier checks the project marker and resolves the actual autolinked manifest back to the installed package. The AGP 9 variant enables built-in Kotlin and the new DSL only in the generated Android host.
 
 ### Commit message convention
 

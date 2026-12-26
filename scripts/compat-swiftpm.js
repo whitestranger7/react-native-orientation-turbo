@@ -22,7 +22,13 @@ assert.ok(
   config.dependencies[library]?.platforms.ios,
   'Missing iOS dependency'
 );
-assert.ok(!fs.existsSync('ios/Pods'), 'Consumer must use SwiftPM exclusively');
+for (const file of ['Pods', 'Podfile', 'Podfile.lock']) {
+  assert.ok(!fs.existsSync(`ios/${file}`), `Unexpected ios/${file}`);
+}
+assert.doesNotMatch(
+  read('ios/CompatApp.xcodeproj/project.pbxproj'),
+  /Pods-CompatApp|\[CP\]|libPods|Pods_CompatApp/
+);
 assert.ok(!fs.readdirSync(root).some((file) => file.endsWith('.podspec')));
 assert.equal(
   fs.realpathSync(`${autolinking}/libs/OrientationTurbo/Package.swift`),

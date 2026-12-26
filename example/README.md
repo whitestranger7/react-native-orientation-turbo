@@ -32,4 +32,4 @@ yarn example android
 
 ## Verify the app
 
-Run the [orientation scenarios](../docs/TESTING.md) on the relevant devices. To test a fresh SwiftPM consumer with the packaged library, run `scripts/compat-test.sh 0.89.1 --skip-android --ios-smoke` on macOS.
+Check rotation, locks, unlock and events on the relevant devices. To test a fresh SwiftPM consumer with the packaged library, run `scripts/compat-test.sh 0.89.1 --skip-android --ios-smoke` on macOS.

@@ -2,21 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
-## [4.0.0-beta.0] - Unreleased
+## [4.0.0-beta.0]
 
-- Both v3 and v4 beta are actively supported. The v4 prerelease uses the opt-in npm `beta` tag. The `latest` tag is reserved for stable releases.
-- **Breaking change** — v4 beta requires React Native 0.89 or newer and uses SwiftPM exclusively on iOS. Use v3 for CocoaPods.
-- The setup command adds SwiftPM discovery for new app configurations. See the [migration guide](docs/MIGRATION.md#migrating-from-3x-to-40) for existing apps.
-- The JavaScript API, Swift import and Android orientation behavior are unchanged.
+**Swift Package Manager is now the only iOS integration for v4.** Both v3 and v4 beta are supported. CocoaPods apps can stay on [v3 stable](https://github.com/whitestranger7/react-native-orientation-turbo/tree/v3#installation), the default npm install (`latest`).
 
-## [3.0.0-rc.0] - 2026-10-28
+- **Breaking change** — v4 beta requires React Native 0.89.0 or newer on both platforms. Android continues to use Gradle.
+- Install with `npm install react-native-orientation-turbo@beta`. The library ships its Swift packages inside the npm archive.
+- Run `npx react-native-orientation-turbo setup` to configure SwiftPM discovery in new apps. For existing configurations and CocoaPods migrations, follow the [migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v4/docs/MIGRATION.md#migrating-from-3x-to-40).
+- The JavaScript API, Swift import and orientation behavior are unchanged from 3.0.0.
 
-Release candidate for 3.0.0, published under the npm `next` tag: `npm install react-native-orientation-turbo@next`.
-Upgrading from 2.x: read the [migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v3/docs/MIGRATION.md#migrating-from-2x-to-30).
+## [3.0.0] - 2026-12-21
+
+**3.0.0 is the first stable release of v3.** It supports React Native 0.80–0.89 with the New Architecture.
+
+The landscape event names now match the lock directions, and `getCurrentOrientation()` reports the displayed interface orientation. Review the [2.x migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/3.0.0/docs/MIGRATION.md#migrating-from-2x-to-30) and the [breaking changes](#breaking-changes) below before upgrading.
+
+### Changes since 3.0.0-rc.0
+
+- Adds React Native 0.89 to the compatibility matrix and updates the example to 0.89.1.
+- Updates the Android example to target API 37 and the development toolchain to TypeScript 7.
 
 ### Breaking Changes
 
-- **Minimum React Native version is now 0.80**; tested versions are 0.80 – 0.88 (2.x declared any version). The New Architecture remains required.
+- **React Native 0.80 or newer is required.** The New Architecture remains required.
 - **`LANDSCAPE_LEFT` / `LANDSCAPE_RIGHT` in `onOrientationChange` are swapped compared to 2.x**, on both platforms. They now match the locks: `LANDSCAPE_LEFT` = bottom edge (home indicator / navigation bar) on the left. Remove any 2.x workaround that swapped them back.
 - **JavaScript `getCurrentOrientation()` now returns the displayed interface orientation** on both platforms; on Android it used to return the requested lock. Android native callers can use `getCurrentOrientation(activity)`; the no-argument overload keeps its previous behaviour.
 - **Invalid directions are ignored** with a warning, instead of falling back to LEFT (Android) / RIGHT (iOS).
@@ -38,7 +46,7 @@ Upgrading from 2.x: read the [migration guide](https://github.com/whitestranger7
 - **`canLockOrientation()`**: detects known platform restrictions on orientation locking, including resizable iPad apps (without `UIRequiresFullScreen`) and Android 16+ large screens for apps targeting API 36+, accounting for the applicable exemptions (games, and the API 36 opt-out property).
 - **Automatic setup**: `npx react-native-orientation-turbo setup [--lock …] [--dry-run]` edits AppDelegate / SceneDelegate / MainActivity. It upgrades a 2.x callback, ignores commented-out code, and prints manual steps when your project doesn't look like the template.
 - **Jest mock**: `react-native-orientation-turbo/jest/setup`, with helpers to simulate rotation, the displayed orientation and devices that ignore locks.
-- **SceneDelegate apps** (React Native 0.88 template) and iOS 27 SDK builds are supported. AppDelegate-only apps built with the iOS 27 SDK or newer must adopt UIScene before running on iOS 27 or newer; the setup command does not perform that migration. See the [scene migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v3/docs/IOS_SCENES.md).
+- **SceneDelegate apps** (React Native 0.88 template) and iOS 27 SDK builds are supported. AppDelegate-only apps built with the iOS 27 SDK or newer must adopt UIScene before running on iOS 27 or newer; the setup command does not perform that migration. See the [scene migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/3.0.0/docs/IOS_SCENES.md).
 
 #### iOS
 
@@ -75,13 +83,17 @@ Upgrading from 2.x: read the [migration guide](https://github.com/whitestranger7
 ### Known limitations
 
 - `onOrientationChange` reports the **physical device** orientation. It can fire before or after the screen rotates and can differ from the UI under a lock or with auto-rotate off. The UI-synchronization part of #20 isn't implemented; an interface-orientation event is planned for 3.x.
-- iOS installation is CocoaPods only; Swift Package Manager is planned for 3.x.
+- iOS installation requires CocoaPods.
 
 ### Technical Improvements
 
-- Built and tested against React Native 0.88 (AGP 9, Gradle 9, Kotlin 2.2, compileSdk 37), with a consumer test matrix for RN 0.80, 0.82, 0.84 and 0.88: Xcode 16.4 / 26.6 / 27.1, static and dynamic frameworks, and AGP 9 defaults.
+- The example uses React Native 0.89.1. Consumer tests cover React Native 0.80, 0.82, 0.84, 0.88 and 0.89, including Xcode 16.4, 26.6 and 27.1, static and dynamic frameworks, and AGP 9 defaults.
 - Verified 16 KB ELF and APK alignment in the example release build.
 - Native unit tests for Android (JUnit) and iOS (XCTest).
+
+## [3.0.0-rc.0] - 2026-10-28
+
+This release candidate introduced the API changes and native fixes included in [3.0.0](#300---2026-12-21). It was published under the npm `next` tag.
 
 ## [2.2.0] - 2025-07-28
 

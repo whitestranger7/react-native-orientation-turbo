@@ -107,11 +107,3 @@ Use the actual Swift module and class name if your delegate differs. A `SceneDel
 ## Verify launch and orientation
 
 Rebuild, install, and launch on an iOS 27 simulator or device with the iOS 27 SDK. A successful compile does not verify lifecycle integration. Check that the React Native screen appears, the early lock applies, and runtime locks and unlocking still work. Also test background/foreground transitions and any deep links or notification entry points your app supports. Test the oldest OS and Xcode versions your app supports before shipping.
-
-Test the current scene-based template with the packed SwiftPM library.
-
-```sh
-scripts/compat-test.sh 0.89.1 --skip-android --ios-smoke
-```
-
-This check builds a Release app with bundled JavaScript and launches it without Metro on a matching iPhone simulator. It fails if the process exits during the first 15 seconds. Review `logs/ios-launch.png` to confirm rendering and use the [manual tests](TESTING.md) to check interactions.

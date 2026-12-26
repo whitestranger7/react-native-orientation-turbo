@@ -116,7 +116,19 @@ create_app() {
   (( SKIP_IOS == 1 )) && init_args+=(--skip-install)
   npx --yes @react-native-community/cli@21.1.2 init "$APP_NAME" --version "$RN_VERSION" \
     "${init_args[@]}" || return 1
-  cd "$APP_DIR" && npm install "$TARBALL" || return 1
+  cd "$APP_DIR" || return 1
+  if (( ! SKIP_IOS )) && [[ "$(uname)" == "Darwin" ]]; then
+    # CLI init converts its own template. Drop the unused Podfile before
+    # installing the library so setup and autolinking both run without it.
+    test -f "ios/$APP_NAME.xcodeproj/.spm-injected.json" || {
+      echo 'React Native CLI did not initialize a SwiftPM project.' >&2
+      return 1
+    }
+    if [[ -f ios/Podfile ]]; then
+      mv ios/Podfile "$WORK_DIR/template-Podfile" || return 1
+    fi
+  fi
+  npm install "$TARBALL" || return 1
   npm ls react react-native react-native-orientation-turbo @react-native/community-cli-plugin --depth=1
 }
 run_step "create app" create_app || exit 1
@@ -233,8 +245,16 @@ test('simulated rotation reaches listeners', () => {
 `);
 console.log('jest setup written');
 NODE
-  # Native setup through the package's own setup command, as consumers would run it
-  npx react-native-orientation-turbo setup --lock portrait
+  # Fail on a missing npm bin link instead of letting npx fetch the stable CLI.
+  local setup_cli="./node_modules/.bin/react-native-orientation-turbo"
+  "$setup_cli" setup --lock portrait || return 1
+  local preview
+  preview="$("$setup_cli" setup --lock portrait --dry-run)" || return 1
+  echo "$preview"
+  if [[ "$preview" == *"would change"* ]]; then
+    echo "Setup did not converge after the first run." >&2
+    return 1
+  fi
 }
 run_step "apply setup" apply_setup || exit 1
 
@@ -277,14 +297,6 @@ fi
 build_ios() {
   cd "$APP_DIR" || return 1
   xcodebuild -version || return 1
-  # RN init leaves a template Podfile even after migration. Test without it.
-  test -f "ios/$APP_NAME.xcodeproj/.spm-injected.json" || {
-    echo 'React Native CLI did not initialize a SwiftPM project.' >&2
-    return 1
-  }
-  if [[ -f ios/Podfile ]]; then
-    mv ios/Podfile "$WORK_DIR/template-Podfile" || return 1
-  fi
   npx react-native spm update --yes || return 1
   node "$REPO_ROOT/scripts/compat-swiftpm.js" || return 1
   xcodebuild -project "ios/$APP_NAME.xcodeproj" -scheme "$APP_NAME" -configuration Release \
