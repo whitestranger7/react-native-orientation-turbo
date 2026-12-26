@@ -8,103 +8,58 @@
 import UIKit
 
 internal class OrientationVersionHandler {
-    
+
     // MARK: - Public Methods
     
-    func updateSupportedOrientations(_ supportedOrientations: UIInterfaceOrientationMask) {
+    /// Main thread only
+    func apply(_ supportedOrientations: UIInterfaceOrientationMask, to window: UIWindow? = nil) {
         if #available(iOS 16.0, *) {
-            updateSupportedOrientationsModern(supportedOrientations)
-        } else {
-            updateSupportedOrientationsLegacy()
-        }
-    }
-    
-    func requestOrientationChange(_ orientation: UIInterfaceOrientationMask, completion: ((Bool) -> Void)? = nil) {
-        DispatchQueue.main.async { [weak self] in
-            if #available(iOS 16.0, *) {
-                self?.requestOrientationChangeModern(orientation, completion: completion)
+            if let window = window {
+                guard let scene = window.windowScene else { return }
+                applyModern(supportedOrientations, to: [scene])
             } else {
-                self?.requestOrientationChangeLegacy(orientation)
-                completion?(true)
+                applyModern(supportedOrientations, to: WindowSceneProvider.targetWindowScenes())
             }
+        } else {
+            applyLegacy(supportedOrientations)
         }
     }
     
     // MARK: - iOS 16+ Implementation
     
     @available(iOS 16.0, *)
-    private func updateSupportedOrientationsModern(_ supportedOrientations: UIInterfaceOrientationMask) {
-        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene else {
+    private func applyModern(_ supportedOrientations: UIInterfaceOrientationMask, to windowScenes: [UIWindowScene]) {
+        guard !windowScenes.isEmpty else {
+            OrientationLogger.warning("Orientation change skipped: no window scene available")
             return
         }
-        
+
         let geometryPreferences = UIWindowScene.GeometryPreferences.iOS(interfaceOrientations: supportedOrientations)
-        
-        windowScene.requestGeometryUpdate(geometryPreferences) { error in
-            DispatchQueue.main.async {
-                if !error.localizedDescription.isEmpty && !error.localizedDescription.contains("succeeded") {
-                    print("OrientationTurbo: Failed to update supported orientations - \(error.localizedDescription)")
-                }
+        for windowScene in windowScenes {
+            for viewController in windowScene.windows.flatMap({ WindowSceneProvider.viewControllerChain(of: $0) }) {
+                viewController.setNeedsUpdateOfSupportedInterfaceOrientations()
             }
-        }
-        
-        if let window = windowScene.windows.first {
-            window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
-        }
-    }
-    
-    @available(iOS 16.0, *)
-    private func requestOrientationChangeModern(_ orientation: UIInterfaceOrientationMask, completion: ((Bool) -> Void)?) {
-        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene else {
-            print("OrientationTurbo: No window scene available")
-            completion?(false)
-            return
-        }
-        
-        let geometryPreferences = UIWindowScene.GeometryPreferences.iOS(interfaceOrientations: orientation)
-        windowScene.requestGeometryUpdate(geometryPreferences) { error in
-            DispatchQueue.main.async {
-                let success = error.localizedDescription.isEmpty ||
-                             error.localizedDescription.contains("succeeded") ||
-                             !error.localizedDescription.contains("failed")
-                
-                if !success {
-                    print("OrientationTurbo: Orientation change failed - \(error.localizedDescription)")
-                }
-                
-                completion?(success)
+
+            windowScene.requestGeometryUpdate(geometryPreferences) { error in
+                OrientationLogger.error("Orientation change failed: \(error.localizedDescription)")
             }
         }
     }
+
+    // MARK: - iOS 15 Implementation
     
-    // MARK: - iOS 15 and Below Implementation
-    
-    private func updateSupportedOrientationsLegacy() {
-        UIViewController.attemptRotationToDeviceOrientation()
-        
-        NotificationCenter.default.post(
-            name: NSNotification.Name("OrientationSupportDidChange"),
-            object: nil,
-            userInfo: ["supportedOrientations": UIInterfaceOrientationMask.all.rawValue]
-        )
-    }
-    
-    private func requestOrientationChangeLegacy(_ orientation: UIInterfaceOrientationMask) {
+    private func applyLegacy(_ supportedOrientations: UIInterfaceOrientationMask) {
         // Force device orientation using private API (use with caution)
-        if orientation != .all, let targetOrientation = getTargetOrientation(from: orientation) {
+        if WindowSceneProvider.targetWindowScenes().count <= 1,
+           supportedOrientations != .all, let targetOrientation = getTargetOrientation(from: supportedOrientations) {
             UIDevice.current.setValue(targetOrientation.rawValue, forKey: "orientation")
         }
         
         UIViewController.attemptRotationToDeviceOrientation()
-        
-        NotificationCenter.default.post(
-            name: NSNotification.Name("ForceOrientationChange"),
-            object: orientation
-        )
     }
     
     // MARK: - Helper Methods
-    
+
     private func getTargetOrientation(from mask: UIInterfaceOrientationMask) -> UIInterfaceOrientation? {
         switch mask {
         case .portrait: return .portrait

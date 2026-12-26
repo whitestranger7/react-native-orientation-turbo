@@ -8,98 +8,164 @@
 import UIKit
 
 internal class OrientationManager {
-  
+
   // MARK: - Properties
-  private var currentLockedOrientation: UIInterfaceOrientationMask?
-  private var isOrientationLocked: Bool = false
-  private var currentDeviceOrientation: String = Orientation.portrait.rawValue
-  
-  private let lockQueue = DispatchQueue(label: "orientation.lock.queue", attributes: .concurrent)
-  private let versionHandler = OrientationVersionHandler()
+  /// `nil` when unlocked
+  private let lockedOrientation = LockedValue<UIInterfaceOrientationMask?>(nil)
+  private let currentDeviceOrientation = LockedValue(Orientation.portrait.rawValue)
+
+  private let targetWindows: () -> [UIWindow]
+  private let sceneForWindow: (UIWindow) -> AnyObject?
+  private let applyOrientation: (UIInterfaceOrientationMask, UIWindow?) -> Void
   private let detector = OrientationDetector()
-  
+  /// Main thread only; windows and their scenes can disconnect without being retained here.
+  private let suspendedWindows = NSHashTable<UIWindow>.weakObjects()
+
   // MARK: - Initialization
-  init() {
-    currentDeviceOrientation = detector.getOrientationFromDevice()
-  }
-  
-  // MARK: - Public Methods
-  
-  func getSupportedInterfaceOrientations() -> UIInterfaceOrientationMask {
-    return lockQueue.sync {
-      if isOrientationLocked, let lockedOrientation = currentLockedOrientation {
-        return lockedOrientation
-      } else {
-        return .all
-      }
+  init(
+    targetWindows: @escaping () -> [UIWindow] = {
+      WindowSceneProvider.targetWindowScenes().compactMap { WindowSceneProvider.mainWindow(of: $0) }
+    },
+    sceneForWindow: @escaping (UIWindow) -> AnyObject? = { $0.windowScene },
+    applyOrientation: @escaping (UIInterfaceOrientationMask, UIWindow?) -> Void = {
+      OrientationVersionHandler().apply($0, to: $1)
+    }
+  ) {
+    self.targetWindows = targetWindows
+    self.sceneForWindow = sceneForWindow
+    self.applyOrientation = applyOrientation
+    if Thread.isMainThread {
+      currentDeviceOrientation.set(OrientationDetector.getOrientationFromDevice())
     }
   }
-  
-  func lockToPortrait(_ direction: String? = nil) {
-    let orientation: UIInterfaceOrientationMask = (direction == "UPSIDE_DOWN") ? .portraitUpsideDown : .portrait
-    lockToOrientation(orientation)
+
+  // MARK: - Public Methods
+
+  /// A presented controller (e.g. an RN Modal) that supports none of the locked orientations would make UIKit
+  /// throw `UIApplicationInvalidInterfaceOrientation`. While it's shown, the lock is suspended; it's re-applied after.
+  func getSupportedInterfaceOrientations() -> UIInterfaceOrientationMask {
+    guard Thread.isMainThread else { return lockedOrientation.get() ?? .all }
+    let window = WindowSceneProvider.activeWindowScene().flatMap { WindowSceneProvider.mainWindow(of: $0) }
+    return getSupportedInterfaceOrientations(for: window)
   }
-  
-  func lockToLandscape(_ direction: String) {
-    let landscapeDirection = LandscapeDirection(rawValue: direction) ?? .right
-    lockToOrientation(landscapeDirection.interfaceOrientationMask)
+
+  func getSupportedInterfaceOrientations(for window: UIWindow?) -> UIInterfaceOrientationMask {
+    let supportedOrientations = lockedOrientation.get() ?? .all
+    guard Thread.isMainThread, let window = window else { return supportedOrientations }
+    return supportedMask(supportedOrientations, for: window, scheduleReapplication: true)
   }
-  
+
+  private func supportedMask(
+    _ supportedOrientations: UIInterfaceOrientationMask,
+    for window: UIWindow,
+    scheduleReapplication: Bool
+  ) -> UIInterfaceOrientationMask {
+    if supportedOrientations != .all,
+       let presented = WindowSceneProvider.topmostPresentedViewController(in: window),
+       presented.supportedInterfaceOrientations.intersection(supportedOrientations).isEmpty {
+      if !suspendedWindows.contains(window) {
+        suspendedWindows.add(window)
+        OrientationLogger.warning(
+          "\(type(of: presented)) doesn't support the locked orientation; the lock is suspended while it's shown. " +
+          "For an RN <Modal>, set supportedOrientations to include the locked orientation."
+        )
+      }
+      return presented.supportedInterfaceOrientations
+    }
+    
+    if suspendedWindows.contains(window) {
+      suspendedWindows.remove(window)
+      if scheduleReapplication {
+        DispatchQueue.main.async { [weak self, weak window, weak capturedScene = sceneForWindow(window)] in
+          guard let self = self, let window = window,
+                let scene = self.sceneForWindow(window), scene === capturedScene else { return }
+          let mask = self.supportedMask(self.lockedOrientation.get() ?? .all, for: window, scheduleReapplication: false)
+          self.applyOrientation(mask, window)
+        }
+      }
+    }
+    return supportedOrientations
+  }
+
+  /// Returns `false` (and keeps the current state) for an invalid direction or an unsupported device orientation.
+  /// Accepted locks update state immediately; UIKit applies them asynchronously, subject to controller/system policy.
+  @discardableResult
+  func lockToPortrait(_ direction: String? = nil) -> Bool {
+    guard let portraitDirection = direction.map({ PortraitDirection(rawValue: $0) }) ?? .up else {
+      OrientationLogger.warning("lockToPortrait ignored: invalid direction \"\(direction ?? "")\" (expected UP or UPSIDE_DOWN)")
+      return false
+    }
+    return lock(to: portraitDirection.interfaceOrientationMask)
+  }
+
+  @discardableResult
+  func lockToLandscape(_ direction: String) -> Bool {
+    guard let landscapeDirection = LandscapeDirection(rawValue: direction) else {
+      OrientationLogger.warning("lockToLandscape ignored: invalid direction \"\(direction)\" (expected LEFT or RIGHT)")
+      return false
+    }
+    return lock(to: landscapeDirection.interfaceOrientationMask)
+  }
+
   func unlockAllOrientations() {
-    updateLockState(locked: false, orientation: nil)
+    setLockedOrientation(nil)
   }
-  
+
   func getCurrentOrientation() -> String {
     return detector.getCurrentOrientation()
   }
-  
+
   func getCurrentDeviceOrientation() -> String {
-    return currentDeviceOrientation
+    return currentDeviceOrientation.get()
   }
-  
+
   func setCurrentDeviceOrientation(_ orientation: String) {
-    currentDeviceOrientation = orientation
+    currentDeviceOrientation.set(orientation)
   }
-  
+
   func isLocked() -> Bool {
-    return lockQueue.sync { isOrientationLocked }
+    return lockedOrientation.get() != nil
   }
-  
-  func getLockedOrientation() -> UIInterfaceOrientationMask? {
-    return lockQueue.sync { currentLockedOrientation }
-  }
-  
-  func getIsLocked() -> Bool {
-    return lockQueue.sync { isOrientationLocked }
-  }
-  
+
   func getLockedOrientationString() -> String? {
-    guard let mask = getLockedOrientation() else { return nil }
+    guard let mask = lockedOrientation.get() else { return nil }
     return getOrientationString(from: mask)
   }
-  
+
   // MARK: - Private Methods
-  
-  private func lockToOrientation(_ orientation: UIInterfaceOrientationMask) {
-    updateLockState(locked: true, orientation: orientation)
-    versionHandler.requestOrientationChange(orientation)
+
+  /// The state changes right away; UIKit applies it on the main queue, in call order
+  private func lock(to orientation: UIInterfaceOrientationMask) -> Bool {
+    guard OrientationLockSupport.canApply(orientation) else {
+      OrientationLogger.warning(
+        "Lock to \(getOrientationString(from: orientation)) ignored: this device doesn't support it " +
+        "(iPhones without a Home button don't support portrait upside-down)"
+      )
+      return false
+    }
+    setLockedOrientation(orientation)
+    return true
   }
   
-  private func updateLockState(locked: Bool, orientation: UIInterfaceOrientationMask?) {
-    lockQueue.async(flags: .barrier) { [weak self] in
-      self?.isOrientationLocked = locked
-      self?.currentLockedOrientation = orientation
-      
-      DispatchQueue.main.async {
-        self?.notifyOrientationSupportChanged()
+  private func setLockedOrientation(_ orientation: UIInterfaceOrientationMask?) {
+    lockedOrientation.set(orientation)
+
+    let supportedOrientations = orientation ?? .all
+    DispatchQueue.main.async { [weak self] in
+      guard let self = self else { return }
+      let windows = self.targetWindows()
+      if windows.isEmpty {
+        self.applyOrientation(supportedOrientations, nil)
+      } else {
+        for window in windows {
+          let mask = self.supportedMask(supportedOrientations, for: window, scheduleReapplication: false)
+          self.applyOrientation(mask, window)
+        }
       }
+      self.detector.refreshInterfaceOrientation()
     }
   }
-  
-  private func notifyOrientationSupportChanged() {
-    versionHandler.updateSupportedOrientations(getSupportedInterfaceOrientations())
-  }
-  
+
   private func getOrientationString(from mask: UIInterfaceOrientationMask) -> String {
     switch mask {
     case .portrait:

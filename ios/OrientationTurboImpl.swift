@@ -1,7 +1,7 @@
 import UIKit
 
 @objc(OrientationTurboImpl)
-public class OrientationTurboImpl: NSObject {
+public class OrientationTurboImpl: NSObject, OrientationTurboPublicProtocol {
   // MARK: - Singleton
   @objc public static let shared = OrientationTurboImpl()
   
@@ -13,9 +13,12 @@ public class OrientationTurboImpl: NSObject {
   @objc public var onOrientationChange: ((NSDictionary) -> Void)? {
     didSet {
       eventEmitter.onOrientationChange = onOrientationChange
-      orientationTracker.onOrientationChange = { [weak self] event in
-        self?.eventEmitter.emitOrientationChange()
-      }
+    }
+  }
+  
+  @objc public var onLockOrientationChange: ((NSDictionary) -> Void)? {
+    didSet {
+      eventEmitter.onLockOrientationChange = onLockOrientationChange
     }
   }
   
@@ -24,17 +27,22 @@ public class OrientationTurboImpl: NSObject {
     self.orientationTracker = OrientationTracker(orientationManager: orientationManager)
     self.eventEmitter = OrientationEventEmitter(orientationManager: orientationManager)
     super.init()
-  }
-  
-  deinit {
-    orientationTracker.stopOrientationTracking()
+    
+    orientationTracker.onOrientationChange = { [weak self] in
+      self?.eventEmitter.emitOrientationChange()
+    }
   }
   
   // MARK: - AppDelegate Integration
   
   /// Returns the currently supported interface orientations for the AppDelegate to use
+  @available(swift, deprecated: 1.0, message: "Use getSupportedInterfaceOrientations(for:) instead")
   @objc public func getSupportedInterfaceOrientations() -> UIInterfaceOrientationMask {
     return orientationManager.getSupportedInterfaceOrientations()
+  }
+
+  @objc public func getSupportedInterfaceOrientations(for window: UIWindow?) -> UIInterfaceOrientationMask {
+    return orientationManager.getSupportedInterfaceOrientations(for: window)
   }
   
   // MARK: - Orientation Tracking
@@ -54,13 +62,15 @@ public class OrientationTurboImpl: NSObject {
   }
   
   @objc public func lockToPortrait(_ direction: String?) {
-    orientationManager.lockToPortrait(direction)
-    eventEmitter.emitLockOrientationChange()
+    if orientationManager.lockToPortrait(direction) {
+      eventEmitter.emitLockOrientationChange()
+    }
   }
   
   @objc public func lockToLandscape(_ direction: String) {
-    orientationManager.lockToLandscape(direction)
-    eventEmitter.emitLockOrientationChange()
+    if orientationManager.lockToLandscape(direction) {
+      eventEmitter.emitLockOrientationChange()
+    }
   }
   
   @objc public func unlockAllOrientations() {
@@ -74,5 +84,10 @@ public class OrientationTurboImpl: NSObject {
   
   @objc public func isLocked() -> Bool {
     return orientationManager.isLocked()
+  }
+  
+  /// `false` when the system ignores orientation locks (iPad app that supports resizing)
+  @objc public func canLockOrientation() -> Bool {
+    return OrientationLockSupport.canLockOrientation
   }
 }

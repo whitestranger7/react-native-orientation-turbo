@@ -27,20 +27,14 @@ The iOS implementation provides a clean, protocol-based API that separates conce
                     │
                     ▼
 ┌─────────────────────────────────────┐
-│        OrientationTurboPublic       │ ← Clean Protocol Interface  
-│              Protocol               │
+│        OrientationTurboPublic       │ ← Clean Protocol Interface
+│              Protocol               │   (the type of OrientationTurbo.shared)
 └─────────────────────────────────────┘
-                    │
-                    ▼
-┌─────────────────────────────────────┐
-│       OrientationTurboShared        │ ← Protocol Implementation for native integration
-│                                     │
-└─────────────────────────────────────┘
-                    │
+                    │ implemented by
                     ▼
 ┌─────────────────────────────────────┐
 │       OrientationTurboImpl          │ ← Internal Implementation
-│        (Full Features)              │
+│        (Full Features)              │   (also used by the React Native module)
 └─────────────────────────────────────┘
 ```
 
@@ -48,7 +42,22 @@ The iOS implementation provides a clean, protocol-based API that separates conce
 
 #### 1. AppDelegate Integration (Required)
 
-**Import and setup in `AppDelegate.swift`:**
+The `supportedInterfaceOrientationsFor` method always goes in `AppDelegate.swift`. Where you put the optional early lock depends on how your app starts React Native:
+
+- **AppDelegate-only apps** (React Native templates up to 0.87, built with an SDK older than 27): React Native starts in `AppDelegate.swift`, so lock there (below).
+- **SceneDelegate apps** (React Native template from 0.88, and apps that adopted the UIScene lifecycle): React Native starts in `SceneDelegate.swift`, so lock there (see the next example).
+
+The library works with both: it applies locks to the window scenes that are in the foreground, and reads the orientation from the active one.
+
+Pass the callback's `window` to `getSupportedInterfaceOrientations(for: window)`. A modal that can't show the locked orientation then suspends the lock only in its own window, and dismissing it restores only that scene. The no-argument method still works (deprecated in Swift), but in multi-window apps it can't tell which window UIKit is asking about.
+
+`getCurrentOrientation()` reads the UI orientation, independently of device tracking. The React Native module initializes its cache on the main queue before JS uses it. Native callers should initialize `OrientationTurbo.shared` on the main thread before making background reads. Those reads remain nonblocking: with no known scene orientation they return the last known UI value, or portrait initially. Scene activation and completed interface changes keep the cache current; physical face-up/down readings do not replace it.
+
+The callback supplies the runtime app mask, replacing Info.plist's orientation defaults. A portrait-only plist does not prevent a landscape lock through this callback. UIKit also checks the visible controller and device/system restrictions. The library rejects portrait upside-down on iPhones without a Home button, and temporarily suspends locks for incompatible presented controllers. It does not query UIKit's application orientation mask during validation, since that can call this same delegate again. Accepted locks record the request immediately; UIKit applies rotation asynchronously. Unlocking returns `.all`, rather than restoring plist defaults. Enforce app-specific restrictions in your app's lock requests and controllers.
+
+**iOS 27 SDK requirement:** apps built with SDK 27 or newer must adopt the UIScene lifecycle to launch on iOS 27 or newer. Orientation integration alone does not migrate the lifecycle. This also applies to pure UIKit apps. Apps built with an older SDK can still use their legacy lifecycle after an OS update. See the [scene migration guide](IOS_SCENES.md) and [Apple TN3187](https://developer.apple.com/documentation/technotes/tn3187-migrating-to-the-uikit-scene-based-life-cycle).
+
+**AppDelegate-only app, `AppDelegate.swift`:**
 
 ```swift
 import UIKit
@@ -71,10 +80,47 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
   
   // REQUIRED: This method is essential for orientation control
   func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
-    return OrientationTurbo.shared.getSupportedInterfaceOrientations()
+    return OrientationTurbo.shared.getSupportedInterfaceOrientations(for: window)
   }
 }
 ```
+
+**SceneDelegate app, `AppDelegate.swift` + `SceneDelegate.swift`:**
+
+```swift
+// AppDelegate.swift
+import UIKit
+import OrientationTurbo
+
+@main
+class AppDelegate: UIResponder, UIApplicationDelegate {
+  // REQUIRED, also in SceneDelegate apps
+  func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+    return OrientationTurbo.shared.getSupportedInterfaceOrientations(for: window)
+  }
+}
+
+// SceneDelegate.swift
+import UIKit
+import OrientationTurbo
+
+class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate {
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    // ... create the window and the React Native factory ...
+
+    // Optional: Lock orientation before React Native loads
+    OrientationTurbo.shared.lockToPortrait()
+
+    // ... reactNativeFactory?.startReactNative(withModuleName:in:connectionOptions:) ...
+  }
+}
+```
+
+See the [example app](../example/ios/OrientationTurboExample) for a complete SceneDelegate setup.
 
 #### 2. Available iOS Native Methods
 
@@ -84,14 +130,18 @@ let orientationController = OrientationTurbo.shared
 
 // Orientation locking
 orientationController.lockToPortrait()                    // Lock to portrait
-orientationController.lockToPortrait("UPSIDE_DOWN")       // Lock to upside-down portrait (iPad)
-orientationController.lockToLandscape("LEFT")             // Lock to landscape left
-orientationController.lockToLandscape("RIGHT")            // Lock to landscape right
+orientationController.lockToPortrait(.upsideDown)         // Lock to upside-down portrait (not on iPhones with Face ID)
+orientationController.lockToLandscape(.left)              // Lock to landscape left
+orientationController.lockToLandscape(.right)             // Lock to landscape right
 orientationController.unlockAllOrientations()             // Allow all orientations
+
+// The string variants (lockToLandscape("LEFT"), lockToPortrait("UPSIDE_DOWN")) still work,
+// but are deprecated in Swift. Objective-C code keeps using them.
 
 // Orientation status
 let currentOrientation = orientationController.getCurrentOrientation()  // String
 let isLocked = orientationController.isLocked()                        // Bool
+let canLock = orientationController.canLockOrientation()               // false on resizable iPad apps
 
 // Supported orientations (for AppDelegate)
 let supportedMask = orientationController.getSupportedInterfaceOrientations()  // UIInterfaceOrientationMask
@@ -116,7 +166,7 @@ class MyViewController: UIViewController {
         super.viewWillAppear(animated)
         
         // Optional: Lock orientation for this specific view
-        OrientationTurbo.shared.lockToLandscape("LEFT")
+        OrientationTurbo.shared.lockToLandscape(.left)
     }
     
     override func viewWillDisappear(_ animated: Bool) {
@@ -203,7 +253,7 @@ class OrientationAwareViewController: UIViewController {
 ```swift
 // THIS IS MANDATORY - Without this, orientation locking won't work
 func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
-    return OrientationTurbo.shared.getSupportedInterfaceOrientations()
+    return OrientationTurbo.shared.getSupportedInterfaceOrientations(for: window)
 }
 ```
 
@@ -297,18 +347,21 @@ class MainActivity : ReactActivity() {
 ```kotlin
 import com.orientationturbo.OrientationTurbo
 import com.orientationturbo.enums.LandscapeDirection
+import com.orientationturbo.enums.PortraitDirection
 
 // Orientation locking
 OrientationTurbo.lockToPortrait(activity)                           // Lock to portrait
+OrientationTurbo.lockToPortrait(activity, PortraitDirection.UPSIDE_DOWN) // Lock to upside-down portrait
 OrientationTurbo.lockToLandscape(activity, LandscapeDirection.LEFT) // Lock to landscape left  
 OrientationTurbo.lockToLandscape(activity, LandscapeDirection.RIGHT)// Lock to landscape right
 OrientationTurbo.unlockAllOrientations(activity)                    // Allow all orientations
 
-// Orientation status (NEW - now available in static context)
-val currentOrientation = OrientationTurbo.getCurrentOrientation()    // String
-val isLocked = OrientationTurbo.isLocked()                         // Boolean
-val lockedOrientation = OrientationTurbo.getLockedOrientation()     // Orientation enum
-val deviceOrientation = OrientationTurbo.getDeviceOrientation()     // Orientation enum
+// Orientation status
+val currentOrientation = OrientationTurbo.getCurrentOrientation(activity) // Orientation enum, what the screen shows
+val storedOrientation = OrientationTurbo.getCurrentOrientation()         // Orientation enum, lock if locked, else last tracked
+val isLocked = OrientationTurbo.isLocked()                               // Boolean
+val lockedOrientation = OrientationTurbo.getLockedOrientation()          // Orientation enum (PORTRAIT when unlocked)
+val canLock = OrientationTurbo.canLockOrientation(activity)              // false on Android 16+ large screens
 ```
 
 #### 3. Fragment Integration
@@ -386,7 +439,6 @@ New shared state architecture provides status methods in any context:
 - ✅ `getCurrentOrientation()` - available everywhere
 - ✅ `isLocked()` - available everywhere  
 - ✅ `getLockedOrientation()` - available everywhere
-- ✅ `getDeviceOrientation()` - available everywhere
 
 #### 3. **AndroidManifest.xml Sync**
 The library automatically syncs with your manifest settings:
@@ -615,6 +667,10 @@ Both platforms automatically integrate with React Native when the library is ins
 - **No synchronization delays**: State updates happen synchronously
 - **Persistent state**: Orientation settings survive app lifecycle events and React Native reloads
 - **Thread-safe**: All state operations are thread-safe and can be called from any context
+
+Android records lock/unlock state before the call returns. Activity updates and lock events run in request order on the UI thread; a native UI-thread call applies earlier queued requests before its own. Each event carries its request's lock state, so a synchronous query during an event can already reflect a newer request. Applying a request does not mean the UI has finished rotating.
+
+If no Activity is available, the latest lock or unlock is kept and applied when the app resumes (also after the Activity is recreated), without a second lock event. A resume doesn't override orientation changes other code made on the same Activity, such as a video player going fullscreen. Explicit requests take precedence over the manifest default. If the Activity passed to a native call is finishing or destroyed, the lock is applied to the React Native Activity instead.
 
 ---
 

@@ -24,8 +24,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     OrientationTurbo.shared.lockToPortrait()
     
     // Other locking options:
-    // OrientationTurbo.shared.lockToLandscape("LEFT")
-    // OrientationTurbo.shared.lockToLandscape("RIGHT")
+    // OrientationTurbo.shared.lockToLandscape(.left)
+    // OrientationTurbo.shared.lockToLandscape(.right)
     // OrientationTurbo.shared.unlockAllOrientations()
     
     // Your existing React Native setup...
@@ -40,7 +40,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
   
   // Required for orientation control
   func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
-    return OrientationTurbo.shared.getSupportedInterfaceOrientations()
+    return OrientationTurbo.shared.getSupportedInterfaceOrientations(for: window)
   }
 }
 ```
@@ -156,7 +156,6 @@ class AnyActivity : AppCompatActivity() {
         val isLocked = OrientationTurbo.isLocked()
         val currentOrientation = OrientationTurbo.getCurrentOrientation()
         val lockedOrientation = OrientationTurbo.getLockedOrientation()
-        val deviceOrientation = OrientationTurbo.getDeviceOrientation()
         
         Log.d("Activity", "Locked: $isLocked, Current: $currentOrientation")
         
@@ -177,11 +176,11 @@ The library automatically detects and syncs with AndroidManifest.xml orientation
 ```xml
 <!-- Locked orientations (detected as locked=true) -->
 <activity android:screenOrientation="portrait">          <!-- → PORTRAIT, locked -->
-<activity android:screenOrientation="landscape">         <!-- → LANDSCAPE_LEFT, locked -->
-<activity android:screenOrientation="reversePortrait">   <!-- → PORTRAIT, locked -->
-<activity android:screenOrientation="reverseLandscape">  <!-- → LANDSCAPE_RIGHT, locked -->
+<activity android:screenOrientation="landscape">         <!-- → LANDSCAPE_RIGHT, locked -->
+<activity android:screenOrientation="reversePortrait">   <!-- → PORTRAIT_UPSIDE_DOWN, locked -->
+<activity android:screenOrientation="reverseLandscape">  <!-- → LANDSCAPE_LEFT, locked -->
 <activity android:screenOrientation="sensorPortrait">    <!-- → PORTRAIT, locked -->
-<activity android:screenOrientation="sensorLandscape">   <!-- → LANDSCAPE_LEFT, locked -->
+<activity android:screenOrientation="sensorLandscape">   <!-- → LANDSCAPE_RIGHT, locked -->
 
 <!-- Unlocked orientations (detected as locked=false) -->
 <activity android:screenOrientation="unspecified">       <!-- → unlocked -->
@@ -207,7 +206,7 @@ The Android synchronization follows this priority order:
 ```typescript
 // JavaScript will show:
 isLocked() // true
-getCurrentOrientation() // "LANDSCAPE_LEFT"
+getCurrentOrientation() // "LANDSCAPE_RIGHT" (android:screenOrientation="landscape" = bottom edge on the right)
 ```
 
 **Scenario 2: Manifest + OrientationTurbo Override**
@@ -222,7 +221,7 @@ OrientationTurbo.lockToLandscape(this, LandscapeDirection.LEFT) // Overrides man
 ```typescript
 // JavaScript will show:
 isLocked() // true  
-getCurrentOrientation() // "LANDSCAPE_LEFT" (from OrientationTurbo, not manifest)
+getCurrentOrientation() // "LANDSCAPE_LEFT" (what the screen shows after the OrientationTurbo lock)
 ```
 
 ## Shared State Architecture
@@ -275,7 +274,7 @@ class CustomOrientationManager {
 ```swift
 // iOS automatically syncs through the singleton pattern
 // Just call the methods on the shared instance
-OrientationTurbo.shared.lockToLandscape("LEFT")
+OrientationTurbo.shared.lockToLandscape(.left)
 
 // State is immediately available everywhere
 let isLocked = OrientationTurbo.shared.isLocked()
@@ -333,7 +332,7 @@ Use programmatic locking instead of manifest locking for better device compatibi
 ### iOS Issues
 - Ensure the AppDelegate `supportedInterfaceOrientationsFor` method is implemented
 - Check that orientation changes happen on the main thread
-- Verify Info.plist includes the orientations you want to support
+- Check the app delegate's runtime orientation mask and the visible controller's supported orientations. Info.plist provides defaults when the delegate does not supply a mask; it is not an extra restriction on library locks.
 
 ### Android Issues  
 - Verify imports: `import com.orientationturbo.OrientationTurbo` and `import com.orientationturbo.enums.LandscapeDirection`
