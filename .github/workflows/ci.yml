@@ -3,11 +3,11 @@ on:
   push:
     branches:
       - main
-      - v3
+      - v4
   pull_request:
     branches:
       - main
-      - v3
+      - v4
   merge_group:
     types:
       - checks_requested
@@ -105,7 +105,7 @@ jobs:
         env:
           JAVA_OPTS: '-XX:MaxHeapSize=6g'
         run: |
-          yarn turbo run build:android --cache-dir="${{ env.TURBO_CACHE_DIR }}"
+          bash scripts/compat-gradle-retry.sh yarn turbo run build:android --cache-dir="${{ env.TURBO_CACHE_DIR }}"
 
       - name: Android unit tests
         working-directory: example/android
@@ -130,8 +130,6 @@ jobs:
     env:
       XCODE_VERSION: ${{ matrix.xcode }}
       TURBO_CACHE_DIR: .turbo/ios-${{ matrix.xcode }}
-      RCT_USE_RN_DEP: 1
-      RCT_USE_PREBUILT_RNCORE: 1
 
     steps:
       - name: Checkout
@@ -153,23 +151,16 @@ jobs:
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
 
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@651ff0d62c5c79bed6d53ec518387aae20e72c1a # v1.329.0
-        with:
-          ruby-version: '3.3'
-          working-directory: example
-          bundler-cache: true
-
-      - name: Install CocoaPods dependencies
-        working-directory: example
-        run: bundle exec pod install --project-directory=ios
+      - name: Sync React Native Swift packages
+        run: yarn example spm
 
       - name: Build example for iOS
         run: |
           yarn turbo run build:ios --cache-dir="${{ env.TURBO_CACHE_DIR }}"
 
-      - name: iOS unit tests
+      - name: Swift package unit tests
+        working-directory: ios/Native
         run: |
           DEVICE_ID=$(xcrun simctl list devices available | grep -m1 -E '^\s+iPhone' | grep -oE '[0-9A-F-]{36}')
-          xcodebuild test -workspace example/ios/OrientationTurboExample.xcworkspace -scheme OrientationTurbo-Unit-Tests \
+          xcodebuild test -scheme OrientationTurboCore \
             -destination "platform=iOS Simulator,id=$DEVICE_ID"

@@ -495,7 +495,7 @@ describe('CLI', () => {
       expect(code).toBe(0);
       expect(output).toContain('iOS 27 SDK or newer');
       expect(output).toContain('does not migrate the app lifecycle');
-      expect(output).toContain('docs/IOS_SCENES.md');
+      expect(output).toContain('/blob/main/docs/IOS_SCENES.md');
     }
     expect(read(appRoot, APP_DELEGATE)).toContain('startReactNative(');
     expect(read(appRoot, APP_DELEGATE)).toContain(
@@ -520,6 +520,7 @@ describe('CLI', () => {
 
     expect(code).toBe(1);
     expect(output).toContain('Setup was not successful');
+    expect(output).toContain('/blob/main/README.md#v4-beta-with-swiftpm');
     expect(output).toContain('getSupportedInterfaceOrientations(for: window)');
   });
 
@@ -539,4 +540,52 @@ describe('CLI', () => {
       ]).toEqual(before);
     }
   );
+});
+
+describe('SwiftPM autolinking', () => {
+  it('creates an explicit iOS entry once and leaves Android discovery enabled', () => {
+    const root = makeApp('rn-0.88');
+    const config = path.join(root, 'react-native.config.cjs');
+    const plan = planSetup({ appRoot: root });
+    expect(fs.existsSync(config)).toBe(false);
+    applyPlan(plan);
+    expect(require(config)).toEqual({
+      dependencies: {
+        'react-native-orientation-turbo': { platforms: { ios: {} } },
+      },
+    });
+    expect(applyPlan(planSetup({ appRoot: root }))).toEqual([]);
+  });
+
+  it.each(['js', 'cjs', 'mjs', 'ts'])(
+    'preserves custom .%s config without executing it',
+    (ext) => {
+      const root = makeApp('rn-0.88');
+      const file = path.join(root, `react-native.config.${ext}`);
+      const original = 'throw new Error("custom config")';
+      fs.writeFileSync(file, original);
+      const steps = runSetup(root);
+      expect(steps).toContainEqual(
+        expect.objectContaining({
+          file,
+          status: 'warning',
+          title: 'SwiftPM autolinking',
+        })
+      );
+      expect(fs.readFileSync(file, 'utf8')).toBe(original);
+      expect(
+        fs
+          .readdirSync(root)
+          .filter((name) => name.startsWith('react-native.config.'))
+      ).toHaveLength(1);
+    }
+  );
+
+  it('leaves Android-only projects alone', () => {
+    const root = fs.mkdtempSync(
+      path.join(os.tmpdir(), 'orientation-android-only-')
+    );
+    runSetup(root);
+    expect(fs.readdirSync(root)).toEqual([]);
+  });
 });

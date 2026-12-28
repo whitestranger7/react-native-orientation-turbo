@@ -2,11 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.0-beta.0]
+
+**Swift Package Manager is now the only iOS integration for v4.** Both v3 and v4 beta are supported. CocoaPods apps can stay on [v3 stable](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v3/README.md#installation), the default npm install (`latest`).
+
+- **Breaking change** — v4 beta requires React Native 0.89.0 or newer on both platforms. Android continues to use Gradle.
+- Install with `npm install react-native-orientation-turbo@beta`. The library ships its Swift packages inside the npm archive.
+- Run `npx react-native-orientation-turbo setup` to configure SwiftPM discovery in new apps. For existing configurations and CocoaPods migrations, follow the [migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/main/docs/MIGRATION.md#migrating-from-3x-to-40).
+- The JavaScript API, Swift import and orientation behavior are unchanged from 3.0.0.
+
 ## [3.0.0] - 2026-12-21
 
 **3.0.0 is the first stable release of v3.** It supports React Native 0.80–0.89 with the New Architecture.
 
-The landscape event names now match the lock directions, and `getCurrentOrientation()` reports the displayed interface orientation. Review the [2.x migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/main/docs/MIGRATION.md#migrating-from-2x-to-30) and the [breaking changes](#breaking-changes) below before upgrading.
+The landscape event names now match the lock directions, and `getCurrentOrientation()` reports the displayed interface orientation. Review the [2.x migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/3.0.0/docs/MIGRATION.md#migrating-from-2x-to-30) and the [breaking changes](#breaking-changes) below before upgrading.
 
 ### Changes since 3.0.0-rc.0
 
@@ -37,7 +46,7 @@ The landscape event names now match the lock directions, and `getCurrentOrientat
 - **`canLockOrientation()`**: detects known platform restrictions on orientation locking, including resizable iPad apps (without `UIRequiresFullScreen`) and Android 16+ large screens for apps targeting API 36+, accounting for the applicable exemptions (games, and the API 36 opt-out property).
 - **Automatic setup**: `npx react-native-orientation-turbo setup [--lock …] [--dry-run]` edits AppDelegate / SceneDelegate / MainActivity. It upgrades a 2.x callback, ignores commented-out code, and prints manual steps when your project doesn't look like the template.
 - **Jest mock**: `react-native-orientation-turbo/jest/setup`, with helpers to simulate rotation, the displayed orientation and devices that ignore locks.
-- **SceneDelegate apps** (React Native 0.88 template) and iOS 27 SDK builds are supported. AppDelegate-only apps built with the iOS 27 SDK or newer must adopt UIScene before running on iOS 27 or newer; the setup command does not perform that migration. See the [scene migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/main/docs/IOS_SCENES.md).
+- **SceneDelegate apps** (React Native 0.88 template) and iOS 27 SDK builds are supported. AppDelegate-only apps built with the iOS 27 SDK or newer must adopt UIScene before running on iOS 27 or newer; the setup command does not perform that migration. See the [scene migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/3.0.0/docs/IOS_SCENES.md).
 
 #### iOS
 

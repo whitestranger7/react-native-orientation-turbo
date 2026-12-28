@@ -1,19 +1,18 @@
 name: Compatibility
 
 # Builds fresh React Native apps with the packed library (scripts/compat-test.sh),
-# for the oldest and newest supported React Native versions and a few in between.
+# on the first and latest supported React Native 0.89 patches.
 on:
-  # Runs on v3 pushes too: schedule and workflow_dispatch only work once the workflow is on main
+  # Runs on v4 pushes too: schedule and workflow_dispatch only work once the workflow is on main
   push:
     branches:
-      - v3
+      - v4
     paths:
       - 'ios/**'
       - 'android/**'
       - 'bin/**'
       - 'src/**'
       - 'jest/**'
-      - '*.podspec'
       - 'package.json'
       - 'yarn.lock'
       - 'turbo.json'
@@ -23,14 +22,13 @@ on:
   pull_request:
     branches:
       - main
-      - v3
+      - v4
     paths:
       - 'ios/**'
       - 'android/**'
       - 'bin/**'
       - 'src/**'
       - 'jest/**'
-      - '*.podspec'
       - 'package.json'
       - 'yarn.lock'
       - 'turbo.json'
@@ -55,10 +53,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        react-native: ['0.80.0', '0.82.0', '0.84.0', '0.88.0', '0.89.1']
+        react-native: ['0.89.0', '0.89.1']
         agp9: [false]
         include:
-          - react-native: '0.88.0'
+          - react-native: '0.89.1'
             agp9: true
 
     steps:
@@ -79,6 +77,18 @@ jobs:
         run: |
           /bin/bash -c "yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null"
 
+      # Reuse downloaded plugins and dependencies without caching consumer build outputs.
+      - name: Cache Gradle dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/wrapper/dists
+            ~/.gradle/caches/modules-2
+          key: ${{ runner.os }}-compat-gradle-${{ matrix.react-native }}-${{ hashFiles('android/build.gradle') }}
+          restore-keys: |
+            ${{ runner.os }}-compat-gradle-${{ matrix.react-native }}-
+            ${{ runner.os }}-compat-gradle-
+
       - name: Compatibility test
         run: |
           scripts/compat-test.sh ${{ matrix.react-native }} --skip-ios \
@@ -92,12 +102,24 @@ jobs:
           name: compat-android-rn-${{ matrix.react-native }}${{ matrix.agp9 && '-agp9' || '' }}
           path: ${{ runner.temp }}/compat/logs
 
-  ios-scenes:
-    name: ios scene launch (RN 0.80, Xcode 27.1)
-    runs-on: xcode-27
+  ios:
+    name: ios SwiftPM (RN ${{ matrix.react-native }}, Xcode ${{ matrix.xcode }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
-    # Match ci.yml's policy while this GitHub runner is in public preview.
-    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - react-native: '0.89.0'
+            runner: macos-26
+            xcode: '26.6'
+          - react-native: '0.89.1'
+            runner: macos-26
+            xcode: '26.6'
+          - react-native: '0.89.1'
+            runner: xcode-27
+            xcode: '27.1'
+
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -108,86 +130,18 @@ jobs:
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
-          xcode-version: '27.1'
+          xcode-version: ${{ matrix.xcode }}
 
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@651ff0d62c5c79bed6d53ec518387aae20e72c1a # v1.329.0
-        with:
-          ruby-version: '3.3'
-          bundler: '2.6.9'
-
-      - name: Migrate and launch oldest consumer
-        run: scripts/compat-test.sh 0.80.0 --skip-android --ios-scene-smoke --work-dir "$RUNNER_TEMP/compat"
+      - name: Build and launch the packed SwiftPM consumer
+        env:
+          RN_STRICT_API: ${{ matrix.xcode == '27.1' && '1' || '0' }}
+        run: |
+          scripts/compat-test.sh ${{ matrix.react-native }} --skip-android --ios-smoke \
+            --work-dir "$RUNNER_TEMP/compat"
 
       - name: Upload launch evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: compat-ios-scenes-rn-0.80.0
-          path: ${{ runner.temp }}/compat/logs
-
-  ios:
-    name: ios (RN ${{ matrix.react-native }}, Xcode ${{ matrix.xcode }}${{ matrix.frameworks && format(', frameworks {0}', matrix.frameworks) || '' }})
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
-
-    strategy:
-      fail-fast: false
-      matrix:
-        react-native: ['0.80.0', '0.82.0', '0.84.0', '0.88.0', '0.89.1']
-        frameworks: ['']
-        runner: ['macos-26']
-        xcode: ['26.6']
-        include:
-          - react-native: '0.80.0'
-            frameworks: 'static'
-            runner: 'macos-26'
-            xcode: '26.6'
-          - react-native: '0.88.0'
-            frameworks: 'static'
-            runner: 'macos-26'
-            xcode: '26.6'
-          - react-native: '0.88.0'
-            frameworks: 'dynamic'
-            runner: 'macos-26'
-            xcode: '26.6'
-          - react-native: '0.80.0'
-            frameworks: ''
-            runner: 'macos-15'
-            xcode: '16.4'
-
-    env:
-      XCODE_VERSION: ${{ matrix.xcode }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup
-        uses: ./.github/actions/setup
-
-      - name: Use appropriate Xcode version
-        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
-        with:
-          xcode-version: ${{ env.XCODE_VERSION }}
-
-      # Older RN templates depend on kconv/nkf being available under Bundler.
-      # Ruby 3.4 removed nkf from the default gems; use the compatible 3.3 line.
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@651ff0d62c5c79bed6d53ec518387aae20e72c1a # v1.329.0
-        with:
-          ruby-version: '3.3'
-          bundler: '2.6.9'
-
-      - name: Compatibility test
-        run: |
-          scripts/compat-test.sh ${{ matrix.react-native }} --skip-android \
-            ${{ matrix.frameworks && format('--frameworks {0}', matrix.frameworks) || '' }} \
-            --work-dir "$RUNNER_TEMP/compat"
-
-      - name: Upload logs
-        if: failure() || matrix.frameworks == 'dynamic' || matrix.xcode == '16.4'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: compat-ios-rn-${{ matrix.react-native }}-xcode-${{ matrix.xcode }}${{ matrix.frameworks && format('-frameworks-{0}', matrix.frameworks) || '' }}
+          name: compat-swiftpm-rn-${{ matrix.react-native }}-xcode-${{ matrix.xcode }}
           path: ${{ runner.temp }}/compat/logs

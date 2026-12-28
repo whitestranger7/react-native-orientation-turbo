@@ -7,14 +7,17 @@ const runner = path.resolve(__dirname, '../compat-test.sh');
 const configure = path.resolve(__dirname, '../compat-android-agp9.js');
 
 it.each([
-  ['0.88.0', '--frameworks', 'unknown'],
-  ['0.88.0', '--frameworks', 'dynamic', '--skip-ios'],
-  ['0.80.0', '--android-agp9'],
-  ['0.88.0', '--android-agp9', '--skip-android'],
-])('rejects an unavailable requested configuration: %s %s %s %s', (...args) => {
+  ['0.89.1', '--ios-smoke', '--skip-ios'],
+  ['0.88.2', '--skip-ios'],
+  ['0.90.0', '--android-agp9'],
+  ['0.89.1-rc.0', '--skip-ios'],
+  ['0.89.1', '--android-agp9', '--skip-android'],
+])('rejects an unavailable requested configuration: %s %s %s', (...args) => {
   const result = spawnSync('bash', [runner, ...args], { encoding: 'utf8' });
   expect(result.status).toBe(2);
-  expect(result.stderr).toMatch(/--frameworks|--android-agp9/);
+  expect(result.stderr).toMatch(
+    /--ios-smoke|--android-agp9|stable React Native version/
+  );
   expect(result.stdout).not.toContain('pack library');
 });
 
@@ -38,7 +41,7 @@ describe('AGP 9 consumer migration', () => {
     fs.mkdirSync(path.join(app, 'android/app'), { recursive: true });
     write(
       'node_modules/react-native/package.json',
-      JSON.stringify({ version: '0.88.0' })
+      JSON.stringify({ version: '0.89.1' })
     );
     write('android/gradle.properties', properties);
     write('android/app/build.gradle', build);
@@ -61,7 +64,7 @@ describe('AGP 9 consumer migration', () => {
       'verifyOrientationTurboAgp9'
     );
     expect(read('node_modules/react-native/package.json')).toBe(
-      JSON.stringify({ version: '0.88.0' })
+      JSON.stringify({ version: '0.89.1' })
     );
   });
 

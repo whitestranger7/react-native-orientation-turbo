@@ -1723,7 +1723,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@conventional-changelog/git-client@npm:^3.0.0, @conventional-changelog/git-client@npm:^3.1.2, @conventional-changelog/git-client@npm:^3.2.0":
+"@conventional-changelog/git-client@npm:^3.0.0":
   version: 3.2.1
   resolution: "@conventional-changelog/git-client@npm:3.2.1"
   dependencies:
@@ -1742,7 +1742,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@conventional-changelog/template@npm:^1.4.0, @conventional-changelog/template@npm:^1.4.2":
+"@conventional-changelog/template@npm:^1.4.2":
   version: 1.4.2
   resolution: "@conventional-changelog/template@npm:1.4.2"
   checksum: 10c0/4411d80ee84bc64d6327fa67c9747c1b1dc6151bbb2af3eca632e5b0e1710b30b8782ac62842a61b37dba049b1986b165b3304c9370278c7332769845d8f29d4
@@ -3375,23 +3375,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@release-it/conventional-changelog@npm:12.0.2":
-  version: 12.0.2
-  resolution: "@release-it/conventional-changelog@npm:12.0.2"
-  dependencies:
-    "@conventional-changelog/git-client": "npm:^3.1.2"
-    concat-stream: "npm:^2.0.0"
-    conventional-changelog: "npm:^8.1.3"
-    conventional-changelog-angular: "npm:^9.4.0"
-    conventional-changelog-conventionalcommits: "npm:^10.4.0"
-    conventional-recommended-bump: "npm:^12.1.0"
-    semver: "npm:^7.8.5"
-  peerDependencies:
-    release-it: ^18.0.0 || ^19.0.0 || ^20.0.0 || ^21.0.0
-  checksum: 10c0/9d8ea3ea4215af894e00f3f86e3773507caf010ae993df904ba9a5e22ba3898e4c7fabdaec51f21ca5e06338c271a14ebb3ab635aa5608b6cd7db0ba038cb9e9
-  languageName: node
-  linkType: hard
-
 "@sideway/address@npm:^4.1.5":
   version: 4.1.5
   resolution: "@sideway/address@npm:4.1.5"
@@ -3421,23 +3404,6 @@ __metadata:
   dependencies:
     "@simple-libs/stream-utils": "npm:^2.0.0"
   checksum: 10c0/8bd2ad6fe0eb7ed45e7f656b8fb2ea249673dad807ba69b950a91319747fd871c386010c766cbf8ac7242aeef76d4a03f83765c068ebb6267e2bf7e6a042e2f2
-  languageName: node
-  linkType: hard
-
-"@simple-libs/hosted-git-info@npm:^2.0.0":
-  version: 2.0.1
-  resolution: "@simple-libs/hosted-git-info@npm:2.0.1"
-  checksum: 10c0/4b7b072c04e28ac0aeafd6617ae2ff7c9521be019d0c78172178174c52713a9b8f6cf3c32f6a3aec6e3c08551c5ab111fdbba3b12eddf4d4421f98a6e1a49c8e
-  languageName: node
-  linkType: hard
-
-"@simple-libs/normalize-package-data@npm:^1.0.0":
-  version: 1.0.0
-  resolution: "@simple-libs/normalize-package-data@npm:1.0.0"
-  dependencies:
-    "@simple-libs/hosted-git-info": "npm:^2.0.0"
-    semver: "npm:^7.8.5"
-  checksum: 10c0/5405a8ec3fcdd04c2b97153855ec82b4a92fa3d498079611ed2b7144a3b1eafa5acc910e5aeda05e617cf895983baf8d71f6aea7f2a6b0df6203443308e95f84
   languageName: node
   linkType: hard
 
@@ -5256,18 +5222,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"concat-stream@npm:^2.0.0":
-  version: 2.0.0
-  resolution: "concat-stream@npm:2.0.0"
-  dependencies:
-    buffer-from: "npm:^1.0.0"
-    inherits: "npm:^2.0.3"
-    readable-stream: "npm:^3.0.2"
-    typedarray: "npm:^0.0.6"
-  checksum: 10c0/29565dd9198fe1d8cf57f6cc71527dbc6ad67e12e4ac9401feb389c53042b2dceedf47034cbe702dfc4fd8df3ae7e6bfeeebe732cc4fa2674e484c13f04c219a
-  languageName: node
-  linkType: hard
-
 "confbox@npm:^0.2.4":
   version: 0.2.4
   resolution: "confbox@npm:0.2.4"
@@ -5308,7 +5262,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"conventional-changelog-angular@npm:^9.0.0, conventional-changelog-angular@npm:^9.4.0":
+"conventional-changelog-angular@npm:^9.0.0":
   version: 9.4.3
   resolution: "conventional-changelog-angular@npm:9.4.3"
   dependencies:
@@ -5317,7 +5271,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"conventional-changelog-conventionalcommits@npm:^10.0.0, conventional-changelog-conventionalcommits@npm:^10.4.0":
+"conventional-changelog-conventionalcommits@npm:^10.0.0":
   version: 10.4.3
   resolution: "conventional-changelog-conventionalcommits@npm:10.4.3"
   dependencies:
@@ -5326,55 +5280,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"conventional-changelog-preset-loader@npm:^6.0.1":
-  version: 6.0.1
-  resolution: "conventional-changelog-preset-loader@npm:6.0.1"
-  checksum: 10c0/71e15c91a831f2220155960abedfa04379f0f80dc29427ef977a7ecab637d926759023fc3f1973a1a2077fd05aa82d464751870b100e8e71977d4490c6cd1a93
-  languageName: node
-  linkType: hard
-
-"conventional-changelog-writer@npm:^9.2.1":
-  version: 9.3.0
-  resolution: "conventional-changelog-writer@npm:9.3.0"
-  dependencies:
-    "@conventional-changelog/template": "npm:^1.4.0"
-    "@simple-libs/stream-utils": "npm:^2.0.0"
-    argue-cli: "npm:^3.1.0"
-    conventional-commits-filter: "npm:^6.0.1"
-    verkit: "npm:^0.5.0"
-  bin:
-    conventional-changelog-writer: ./dist/cli/index.js
-  checksum: 10c0/6905b32bf33fe0c8a6c32fe40b3c9da565de7fb8d8469478540cc4c376093ed498f97a2e99ded18a0a3ec912cfdacf30ba8d8e850e6ef559d1c5c32e48de3bb9
-  languageName: node
-  linkType: hard
-
-"conventional-changelog@npm:^8.1.3":
-  version: 8.1.3
-  resolution: "conventional-changelog@npm:8.1.3"
-  dependencies:
-    "@conventional-changelog/git-client": "npm:^3.1.2"
-    "@simple-libs/hosted-git-info": "npm:^2.0.0"
-    "@simple-libs/normalize-package-data": "npm:^1.0.0"
-    argue-cli: "npm:^3.1.0"
-    conventional-changelog-preset-loader: "npm:^6.0.1"
-    conventional-changelog-writer: "npm:^9.2.1"
-    conventional-commits-filter: "npm:^6.0.1"
-    conventional-commits-parser: "npm:^7.1.2"
-    fd-package-json: "npm:^2.0.0"
-  bin:
-    conventional-changelog: ./dist/cli/index.js
-  checksum: 10c0/1aba0e039c68c2be30be341895239e084eb370f6d7bb23b99b8694413e65d7117f282fc610969619b1b2cd56d4487cf6d139f1cc013a39d5227da7a201e3301e
-  languageName: node
-  linkType: hard
-
-"conventional-commits-filter@npm:^6.0.1":
-  version: 6.0.1
-  resolution: "conventional-commits-filter@npm:6.0.1"
-  checksum: 10c0/afd7bd4dea9d5337e2f69ef868d77f7ff9293c5fa951513d5be483fd347a8810d982c6a93ac6f7a8785a8e38ef451dfc52fd311e9956a624820461daec6d6f5a
-  languageName: node
-  linkType: hard
-
-"conventional-commits-parser@npm:^7.0.0, conventional-commits-parser@npm:^7.1.2, conventional-commits-parser@npm:^7.1.4":
+"conventional-commits-parser@npm:^7.0.0":
   version: 7.1.6
   resolution: "conventional-commits-parser@npm:7.1.6"
   dependencies:
@@ -5383,21 +5289,6 @@ __metadata:
   bin:
     conventional-commits-parser: ./dist/cli/index.js
   checksum: 10c0/ae0b3c3bcd301940be3eceb7f9727c51ed0579646528a4684e870bca3a1c9a44e1fc3689ef1522b772a74ade91ce4a0e9b6ef99280efb31bb84a99470638fad6
-  languageName: node
-  linkType: hard
-
-"conventional-recommended-bump@npm:^12.1.0":
-  version: 12.1.1
-  resolution: "conventional-recommended-bump@npm:12.1.1"
-  dependencies:
-    "@conventional-changelog/git-client": "npm:^3.2.0"
-    argue-cli: "npm:^3.1.0"
-    conventional-changelog-preset-loader: "npm:^6.0.1"
-    conventional-commits-filter: "npm:^6.0.1"
-    conventional-commits-parser: "npm:^7.1.4"
-  bin:
-    conventional-recommended-bump: ./dist/cli/index.js
-  checksum: 10c0/3780f8d5db5545fbdb60f464b3ae2784258555cbf295983f0ad2f997a364063e8d8c4714674d91b0247475912dc62d7077690cda2f23148161c1c6e8f60327e2
   languageName: node
   linkType: hard
 
@@ -6561,15 +6452,6 @@ __metadata:
   dependencies:
     bser: "npm:2.1.2"
   checksum: 10c0/f3650593dce12e7def2c8df22fad4b46ff0b34be977bac1fa20dc329a68eec730c29774d1f8527d6a2fbede9dd1625d995272e25fb5513b2511ef7570c5e6c54
-  languageName: node
-  linkType: hard
-
-"fd-package-json@npm:^2.0.0":
-  version: 2.0.0
-  resolution: "fd-package-json@npm:2.0.0"
-  dependencies:
-    walk-up-path: "npm:^4.0.0"
-  checksum: 10c0/a0a48745257bc09c939486608dad9f2ced238f0c64266222cc881618ed4c8f6aa0ccfe45a1e6d4f9ce828509e8d617cec60e2a114851bebb1ff4886dc5ed5112
   languageName: node
   linkType: hard
 
@@ -10254,7 +10136,6 @@ __metadata:
     "@react-native/babel-preset": "npm:0.89.1"
     "@react-native/eslint-config": "npm:0.89.1"
     "@react-native/jest-preset": "npm:0.89.1"
-    "@release-it/conventional-changelog": "npm:12.0.2"
     "@types/jest": "npm:30.0.0"
     "@types/react": "npm:^19.3.4"
     commitlint: "npm:21.3.0"
@@ -10273,9 +10154,9 @@ __metadata:
     typescript: "npm:7.1.2"
   peerDependencies:
     react: "*"
-    react-native: ">=0.80.0"
+    react-native: ">=0.89.0"
   bin:
-    react-native-orientation-turbo: ./bin/react-native-orientation-turbo.js
+    react-native-orientation-turbo: bin/react-native-orientation-turbo.js
   languageName: unknown
   linkType: soft
 
@@ -10338,7 +10219,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"readable-stream@npm:^3.0.2, readable-stream@npm:^3.4.0":
+"readable-stream@npm:^3.4.0":
   version: 3.6.2
   resolution: "readable-stream@npm:3.6.2"
   dependencies:
@@ -10691,7 +10572,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"semver@npm:^7.1.3, semver@npm:^7.3.5, semver@npm:^7.5.2, semver@npm:^7.5.3, semver@npm:^7.5.4, semver@npm:^7.6.0, semver@npm:^7.7.2, semver@npm:^7.7.3, semver@npm:^7.8.5":
+"semver@npm:^7.1.3, semver@npm:^7.3.5, semver@npm:^7.5.2, semver@npm:^7.5.3, semver@npm:^7.5.4, semver@npm:^7.6.0, semver@npm:^7.7.2, semver@npm:^7.7.3":
   version: 7.8.6
   resolution: "semver@npm:7.8.6"
   bin:
@@ -11498,13 +11379,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"typedarray@npm:^0.0.6":
-  version: 0.0.6
-  resolution: "typedarray@npm:0.0.6"
-  checksum: 10c0/6005cb31df50eef8b1f3c780eb71a17925f3038a100d82f9406ac2ad1de5eb59f8e6decbdc145b3a1f8e5836e17b0c0002fb698b9fe2516b8f9f9ff602d36412
-  languageName: node
-  linkType: hard
-
 "typescript@npm:7.1.2, typescript@npm:^7.1.2":
   version: 7.1.2
   resolution: "typescript@npm:7.1.2"
@@ -11918,13 +11792,6 @@ __metadata:
   version: 1.0.1
   resolution: "vlq@npm:1.0.1"
   checksum: 10c0/a8ec5c95d747c840198f20b4973327fa317b98397f341e7a2f352bfcf385aeb73c0eea01cc6d406c20169298375397e259efc317aec53c8ffc001ec998204aed
-  languageName: node
-  linkType: hard
-
-"walk-up-path@npm:^4.0.0":
-  version: 4.0.0
-  resolution: "walk-up-path@npm:4.0.0"
-  checksum: 10c0/fabe344f91387d1d41df230af962ef18bf703dd4178006d55cd6412caacd187b54440002d4d53a982d4f7f0455567dcffb6d3884533c8b2268928eca3ebd8a19
   languageName: node
   linkType: hard
 
