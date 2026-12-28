@@ -4,11 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [4.0.0-beta.0]
 
-**Swift Package Manager is now the only iOS integration for v4.** Both v3 and v4 beta are supported. CocoaPods apps can stay on [v3 stable](https://github.com/whitestranger7/react-native-orientation-turbo/tree/v3#installation), the default npm install (`latest`).
+**Swift Package Manager is now the only iOS integration for v4.** Both v3 and v4 beta are supported. CocoaPods apps can stay on [v3 stable](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v3/README.md#installation), the default npm install (`latest`).
 
 - **Breaking change** — v4 beta requires React Native 0.89.0 or newer on both platforms. Android continues to use Gradle.
 - Install with `npm install react-native-orientation-turbo@beta`. The library ships its Swift packages inside the npm archive.
-- Run `npx react-native-orientation-turbo setup` to configure SwiftPM discovery in new apps. For existing configurations and CocoaPods migrations, follow the [migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v4/docs/MIGRATION.md#migrating-from-3x-to-40).
+- Run `npx react-native-orientation-turbo setup` to configure SwiftPM discovery in new apps. For existing configurations and CocoaPods migrations, follow the [migration guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/main/docs/MIGRATION.md#migrating-from-3x-to-40).
 - The JavaScript API, Swift import and orientation behavior are unchanged from 3.0.0.
 
 ## [3.0.0] - 2026-12-21

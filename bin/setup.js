@@ -17,9 +17,9 @@ const {
 } = require('./native-source');
 
 const README_URL =
-  'https://github.com/whitestranger7/react-native-orientation-turbo/blob/v4/README.md#installation';
+  'https://github.com/whitestranger7/react-native-orientation-turbo/blob/main/README.md#v4-beta-with-swiftpm';
 const SCENE_MIGRATION_URL =
-  'https://github.com/whitestranger7/react-native-orientation-turbo/blob/v4/docs/IOS_SCENES.md';
+  'https://github.com/whitestranger7/react-native-orientation-turbo/blob/main/docs/IOS_SCENES.md';
 
 const LOCKS = {
   'portrait': {

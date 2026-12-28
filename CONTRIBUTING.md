@@ -4,6 +4,19 @@ Contributions are always welcome, no matter how large or small!
 
 We want this community to be friendly and respectful to each other. Please follow it in all your interactions with the project. Before contributing, please read the [code of conduct](./CODE_OF_CONDUCT.md).
 
+## Where to send changes
+
+Both release lines receive fixes. Choose the base branch before starting work.
+
+| Change | Pull request target | Release channel |
+| --- | --- | --- |
+| Stable v3, including CocoaPods and older React Native support | [`v3`](https://github.com/whitestranger7/react-native-orientation-turbo/tree/v3) | npm `latest` |
+| v4 beta, including the SwiftPM integration | [`main`](https://github.com/whitestranger7/react-native-orientation-turbo/tree/main) | npm `beta` |
+
+For shared behavior, open a pull request against each affected branch. Link the two pull requests, adapt the fix to each integration and run each branch’s tests. Keep the two package manifests, release tags and native build files separate. Report the installed library version, React Native version and iOS package manager in bug reports.
+
+The development commands below apply to v4 beta on `main`. See the [v3 contributor guide](https://github.com/whitestranger7/react-native-orientation-turbo/blob/v3/CONTRIBUTING.md) for CocoaPods development.
+
 ## Prerequisites
 
 This is the toolchain the repository is developed and tested with. It's what you need to work on the library and run the example app. Apps that *use* the library have different (smaller) requirements, see [Requirements](./README.md#requirements) in the README.
@@ -151,7 +164,7 @@ For changes to native code, the build setup or the public API, use the example a
 
 ### Compatibility
 
-Both v3 and v4 beta are actively maintained and supported. Send CocoaPods changes to [v3](https://github.com/whitestranger7/react-native-orientation-turbo/tree/v3) and SwiftPM changes to v4. Keep each iOS integration exclusive to its own line. Check shared fixes against both [supported configurations](README.md#compatibility).
+Follow the [branch policy](#where-to-send-changes) and test each affected [supported configuration](README.md#compatibility).
 
 The v4 beta requires React Native 0.89.0 or newer and the New Architecture. Keep the public JS and TypeScript API compatible with 0.89.0. Android uses the host's Gradle configuration and supports API 24+. Guard newer platform APIs on both Android and iOS.
 
@@ -192,7 +205,7 @@ Our pre-commit hooks verify that the linter and tests pass when committing.
 
 ### Publishing to npm
 
-The stable v3 line uses `latest`. The v4 beta uses `beta` so installing the library without a tag continues to select the stable release. Keep `publishConfig.tag` and `release-it.npm.tag` set to `beta` throughout the beta period.
+Release v3 fixes from the reviewed `v3` commit with `latest`. Release v4 betas from the reviewed `main` commit with `beta`. Merging a pull request does not publish to npm. Keep `publishConfig.tag` and `release-it.npm.tag` set to `beta` throughout the beta period.
 
 Before publishing, check that `CHANGELOG.md` has an entry matching the version in `package.json`. The preview reads that entry. Confirm the npm command includes `--tag beta`. The npm prepublish check rejects a missing or different tag to protect the stable channel.
 

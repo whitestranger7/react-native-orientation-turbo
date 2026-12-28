@@ -495,7 +495,7 @@ describe('CLI', () => {
       expect(code).toBe(0);
       expect(output).toContain('iOS 27 SDK or newer');
       expect(output).toContain('does not migrate the app lifecycle');
-      expect(output).toContain('docs/IOS_SCENES.md');
+      expect(output).toContain('/blob/main/docs/IOS_SCENES.md');
     }
     expect(read(appRoot, APP_DELEGATE)).toContain('startReactNative(');
     expect(read(appRoot, APP_DELEGATE)).toContain(
@@ -520,6 +520,7 @@ describe('CLI', () => {
 
     expect(code).toBe(1);
     expect(output).toContain('Setup was not successful');
+    expect(output).toContain('/blob/main/README.md#v4-beta-with-swiftpm');
     expect(output).toContain('getSupportedInterfaceOrientations(for: window)');
   });
 

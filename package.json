@@ -72,7 +72,7 @@
   "bugs": {
     "url": "https://github.com/whitestranger7/react-native-orientation-turbo/issues"
   },
-  "homepage": "https://github.com/whitestranger7/react-native-orientation-turbo/tree/v4#readme",
+  "homepage": "https://github.com/whitestranger7/react-native-orientation-turbo#readme",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
     "tag": "beta"
